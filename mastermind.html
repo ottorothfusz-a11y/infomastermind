@@ -87,14 +87,20 @@ const ini = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).filter(
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '0%');
 
 function loginView() {
+  const code = S.step === 'code';
   return `<div style="min-height:100vh;box-sizing:border-box;padding:24px;display:flex;align-items:center;justify-content:center">
-  <form id="lf" class="g" style="width:100%;max-width:400px;box-sizing:border-box;padding:32px;border-radius:28px;display:flex;flex-direction:column;gap:18px">
+  <form id="${code ? 'cf' : 'lf'}" class="g" style="width:100%;max-width:400px;box-sizing:border-box;padding:32px;border-radius:28px;display:flex;flex-direction:column;gap:18px">
     <div style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(#17543B,#0B2B20);display:flex;align-items:center;justify-content:center"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="width:28px;height:28px;object-fit:contain"></div>
     <div><div style="font-size:15px;font-weight:700;letter-spacing:.04em">INFO <span style="color:var(--gold)">MASTERMIND</span></div><div style="font-size:12px;color:var(--mu)">Dashboard · Infoscale</div></div></div>
-    <div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em">Log in op het dashboard</h1><p style="margin:6px 0 0;color:var(--mu);line-height:1.45">Vul je e-mailadres in. Je krijgt een link waarmee je direct binnen bent.</p></div>
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600">E-mailadres<input id="le" class="fld" type="email" autocomplete="email" required placeholder="jij@voorbeeld.nl" style="min-height:46px;font-size:15px;font-weight:400"></label>
-    <button class="btn gr" style="min-height:48px;font-size:15px" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Bezig…' : 'Stuur inloglink'}</button>
-    <div role="status" style="font-size:13px;color:var(--mu);text-align:center;line-height:1.45">${esc(S.msg || 'Beveiligd · alleen voor uitgenodigde teamleden.')}</div>
+    ${code ? `<div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em">Vul je code in</h1><p style="margin:6px 0 0;color:var(--mu);line-height:1.45;overflow-wrap:anywhere">Als ${esc(S.lmail)} toegang heeft, staat er nu een mail met een code in je inbox. Kijk ook bij ongewenst.</p></div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600">Code uit de mail<input id="lc" class="fld" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{4,12}" maxlength="12" required placeholder="123456" style="min-height:52px;font-size:22px;font-weight:600;letter-spacing:.3em;text-align:center"></label>
+    <button class="btn gr" style="min-height:48px;font-size:15px" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Bezig…' : 'Log in'}</button>
+    <div role="status" style="font-size:13px;color:${S.msg ? 'var(--red)' : 'var(--mu)'};text-align:center;line-height:1.45">${esc(S.msg || 'De code is kort geldig en werkt één keer.')}</div>
+    <button type="button" class="btn" data-do="terug" style="min-height:44px">Ander e-mailadres of nieuwe code</button>`
+    : `<div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em">Log in op het dashboard</h1><p style="margin:6px 0 0;color:var(--mu);line-height:1.45">Vul je e-mailadres in. Je krijgt een mail met een code waarmee je inlogt.</p></div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600">E-mailadres<input id="le" class="fld" type="email" autocomplete="email" required placeholder="jij@voorbeeld.nl" value="${esc(S.lmail || '')}" style="min-height:46px;font-size:15px;font-weight:400"></label>
+    <button class="btn gr" style="min-height:48px;font-size:15px" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Bezig…' : 'Stuur code'}</button>
+    <div role="status" style="font-size:13px;color:var(--mu);text-align:center;line-height:1.45">${esc(S.msg || 'Beveiligd · alleen voor uitgenodigde teamleden.')}</div>`}
   </form></div>`;
 }
 
@@ -208,6 +214,7 @@ document.addEventListener('click', (e) => {
   if (d.do === 'closepv') { S.pv = null; return draw(); }
   if (d.do === 'closesel') { S.sel = null; return draw(); }
   if (d.do === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('im_theme', S.theme); return draw(); }
+  if (d.do === 'terug') { S.step = ''; S.msg = ''; return draw(); }
   if (d.do === 'uit') { keep(null, null); S.data = null; S.view = 'login'; S.msg = ''; return draw(); }
   if (d.do === 'csv') {
     const c = calc(), out = [['Naam', 'E-mail', 'Instagram', 'Lijst', 'Via', 'Aangemeld']].concat(c.rows.map((l) => [l.naam, l.email, l.instagram ? '@' + l.instagram : '', l.lijst, VL[l.via], new Date(l.aangemeld_op).toLocaleString('nl-NL')]));
@@ -232,7 +239,15 @@ document.addEventListener('submit', async (e) => {
   if (f.id === 'lf') {
     const email = $('#le').value.trim(); S.busy = true; S.msg = ''; draw();
     let ok = false; try { ok = (await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })).ok; } catch (x) {}
-    S.busy = false; S.msg = ok ? 'Als dit adres toegang heeft, staat er nu een inloglink in je mail. Kijk ook bij ongewenst.' : 'Versturen lukte niet. Probeer het zo nog een keer.'; draw();
+    S.busy = false; S.lmail = email; if (ok) { S.step = 'code'; S.msg = ''; } else S.msg = 'Versturen lukte niet. Probeer het zo nog een keer.'; draw();
+    if (ok) { const c = $('#lc'); if (c) c.focus(); }
+  }
+  if (f.id === 'cf') {
+    const code = $('#lc').value.replace(/\D/g, ''); S.busy = true; S.msg = ''; draw();
+    let j = null; try { const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.lmail, code }) }); if (r.ok) j = await r.json(); } catch (x) {}
+    S.busy = false;
+    if (j && j.access_token) { keep(j.access_token, j.refresh_token); S.step = ''; S.view = 'boot'; draw(); return load(); }
+    S.msg = 'Deze code klopt niet of is verlopen. Vraag een nieuwe aan.'; draw(); const c = $('#lc'); if (c) c.focus();
   }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.pv || S.sel)) { if (S.pv) S.pv = null; else S.sel = null; draw(); } });
