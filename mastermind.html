@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Info Mastermind · dashboard</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0B0A">
+<style>
+
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px;letter-spacing:-.01em;color:var(--tx);background:#0A0B0A}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+.g{background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:transparent;font-size:13.5px;font-weight:500;text-align:left;cursor:pointer}
+.nav:hover{background:var(--hov)}
+.nav.on{background:var(--on);color:var(--tx);font-weight:600}
+.pill{min-height:32px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:12.5px;color:var(--mu);cursor:pointer}
+.pill.on{background:var(--on2);color:var(--tx);font-weight:600}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:rgba(63,191,135,.14);color:var(--lnk);white-space:nowrap}
+.chip.vip{background:rgba(227,185,91,.18);color:var(--gold)}.chip.grey{background:var(--btn);color:var(--mu)}.chip.red{background:rgba(240,90,80,.16);color:var(--red)}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--avbg);color:var(--avtx)}
+.av.vip{background:#E3B95B;color:#3B2C05}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{padding:11px 16px;font-size:12px;font-weight:500;color:var(--mu);text-align:left;border-bottom:1px solid var(--line)}
+.t td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:var(--hov)}
+.lk{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;min-height:36px}
+.fld{min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--fld);font-size:13px;outline-offset:2px}
+.btn{min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--btn);font-size:13px;font-weight:600;cursor:pointer}
+.btn.gr{background:linear-gradient(#1C6447,#12482F);color:#fff}
+a{color:var(--lnk)}a:hover{color:var(--lnk2)}
+.fld::placeholder{color:var(--ph)}
+@media (prefers-reduced-motion:no-preference){.pan{animation:pin .28s cubic-bezier(.2,.8,.2,1)}}
+@keyframes pin{from{transform:translateX(24px);opacity:0}}
+.th{background:var(--bg);color:var(--tx)}
+.th.dark{--bg:#0A0B0A;--card:#131514;--side:#101211;--line:#1F2321;--tx:#F2F4F2;--mu:#A3ACA6;--hov:#181B19;--on:#1E2220;--on2:#262B28;--btn:#222624;--fld:#1C1F1D;--sub:#1A1D1B;--lnk:#74D6AA;--lnk2:#A6E8C9;--ph:#8C958F;--avbg:#1D3A2D;--avtx:#CFEBDD;--gold:#E3B95B;--red:#FF9A91}
+.th.light{--bg:#F4F4F2;--card:#FFFFFF;--side:#FBFBFA;--line:#E5E5E2;--tx:#121413;--mu:#5C635F;--hov:#F2F2F0;--on:#ECECE9;--on2:#E8E8E5;--btn:#EEEEEB;--fld:#F0F0ED;--sub:#F5F5F3;--lnk:#17694A;--lnk2:#0E4A33;--ph:#70766F;--avbg:#DCEFE5;--avtx:#17543B;--gold:#80611A;--red:#B3261E}
+.b1{fill:#2F9E6E}.b2{fill:#E3B95B}
+
+html,body{background:#0A0B0A}
+.seg{display:flex;gap:2px;padding:3px;border-radius:13px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.bk{position:fixed;inset:0;border:0;background:rgba(0,0,0,.6);cursor:default}
+.side-p{position:fixed;top:12px;right:12px;bottom:12px;width:min(430px,calc(100% - 24px));box-sizing:border-box;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.btn[disabled]{opacity:.6;cursor:default}
+</style>
+</head>
+<body>
+<div id="app" class="th dark"></div>
+<script>
+(() => {
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const KEYS = ['direct', 'bram', 'joe', 'leon', 'levi', 'robert'];
+const VL = { direct: 'Direct', bram: 'Via Bram', joe: 'Via Joël', leon: 'Via Leon', levi: 'Via Levi', robert: 'Via Robert' };
+const TP = { wl: ['Wachtlijst bevestigd', 'Je staat op de wachtlijst', 'Direct na aanmelding'], wlvip: ['VIP-wachtlijst bevestigd', 'Je staat op de VIP-wachtlijst', 'Direct na aanmelding voor VIP'], ticket: ['Ticket bevestigd', 'Je ticket is bevestigd', 'Direct na aankoop'], ticketvip: ['VIP-ticket bevestigd', 'Je VIP-ticket is bevestigd', 'Direct na aankoop van VIP'] };
+const S = { view: 'boot', tab: 'home', per: '30', q: '', lijst: 'alle', via: 'alle', sel: null, pv: null, theme: LS.get('im_theme') || 'dark', data: null, msg: '', busy: false };
+let tok = LS.get('im_at'), ref = LS.get('im_rt');
+const keep = (a, r) => { tok = a || null; ref = r || null; LS.set('im_at', tok); LS.set('im_rt', ref); };
+
+async function api(path, opt, again) {
+  const o = opt || {};
+  const r = await fetch(path, Object.assign({}, o, { headers: Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tok || '') }, o.headers || {}) }));
+  if (r.status === 401 && ref && !again) {
+    const n = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh: ref }) });
+    if (n.ok) { const j = await n.json(); keep(j.access_token, j.refresh_token); return api(path, opt, true); }
+  }
+  return r;
+}
+async function load() {
+  if (!tok) { S.view = 'login'; return draw(); }
+  try {
+    const r = await api('/api/dash');
+    if (r.status === 401) { keep(null, null); S.view = 'login'; S.msg = 'Je bent uitgelogd of dit adres heeft geen toegang.'; return draw(); }
+    if (!r.ok) throw new Error('x');
+    S.data = await r.json(); S.view = 'dash';
+  } catch (e) { S.view = 'fout'; }
+  draw();
+}
+async function act(body) { const r = await api('/api/dash', { method: 'POST', body: JSON.stringify(body) }); if (r.ok) await load(); else { S.msg = r.status === 403 ? 'Je kunt meekijken, maar niets wijzigen.' : 'Opslaan lukte niet.'; draw(); } }
+
+const day = (d) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+const ago = (iso) => Math.floor((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5);
+const ini = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '0%');
+
+function loginView() {
+  return `<div style="min-height:100vh;box-sizing:border-box;padding:24px;display:flex;align-items:center;justify-content:center">
+  <form id="lf" class="g" style="width:100%;max-width:400px;box-sizing:border-box;padding:32px;border-radius:28px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(#17543B,#0B2B20);display:flex;align-items:center;justify-content:center"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="width:28px;height:28px;object-fit:contain"></div>
+    <div><div style="font-size:15px;font-weight:700;letter-spacing:.04em">INFO <span style="color:var(--gold)">MASTERMIND</span></div><div style="font-size:12px;color:var(--mu)">Dashboard · Infoscale</div></div></div>
+    <div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em">Log in op het dashboard</h1><p style="margin:6px 0 0;color:var(--mu);line-height:1.45">Vul je e-mailadres in. Je krijgt een link waarmee je direct binnen bent.</p></div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600">E-mailadres<input id="le" class="fld" type="email" autocomplete="email" required placeholder="jij@voorbeeld.nl" style="min-height:46px;font-size:15px;font-weight:400"></label>
+    <button class="btn gr" style="min-height:48px;font-size:15px" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Bezig…' : 'Stuur inloglink'}</button>
+    <div role="status" style="font-size:13px;color:var(--mu);text-align:center;line-height:1.45">${esc(S.msg || 'Beveiligd · alleen voor uitgenodigde teamleden.')}</div>
+  </form></div>`;
+}
+
+function calc() {
+  const d = S.data, lim = S.per === 'alles' ? 99999 : Number(S.per);
+  const leads = d.leads.map((l) => Object.assign({}, l, { ago: ago(l.aangemeld_op), vip: l.lijst === 'VIP', via: KEYS.indexOf(l.via) >= 0 ? l.via : 'direct' }));
+  const inP = leads.filter((l) => l.ago < lim);
+  const hitsBy = {}; d.hits.forEach((h) => { const a = ago(h.dag + 'T12:00:00'); if (a < lim) hitsBy.tot = (hitsBy.tot || 0) + h.n; hitsBy['d' + a] = (hitsBy['d' + a] || 0) + h.n; });
+  const q = S.q.toLowerCase();
+  const rows = inP.filter((l) => (S.lijst === 'alle' || (S.lijst === 'vip') === l.vip) && (S.via === 'alle' || l.via === S.via) && (!q || (l.naam + ' ' + l.email + ' ' + (l.instagram || '')).toLowerCase().indexOf(q) >= 0));
+  return { leads, inP, rows, vis: hitsBy.tot || 0, hitsBy, vipN: inP.filter((l) => l.vip).length };
+}
+const chip = (t, c) => `<span class="chip ${c || ''}">${esc(t)}</span>`;
+const av = (l) => `<span class="av ${l.vip ? 'vip' : ''}">${esc(ini(l.naam))}</span>`;
+
+function homeTab(c) {
+  const k = [['Bezoeken aan de site', c.vis.toLocaleString('nl-NL'), 'geteld sinds de koppeling'], ['Aanmeldingen', c.inP.length, c.vis ? pct(c.inP.length, c.vis) + ' van de bezoeken' : c.vipN + ' daarvan VIP'], ['Tickets verkocht', 0, 'de verkoop is nog niet open'], ['Omzet binnen', '€ 0', 'via Mollie zodra de verkoop open is']];
+  const V = Array.from({ length: 14 }, (_, i) => c.hitsBy['d' + (13 - i)] || 0), mx = Math.max.apply(null, V.concat([1]));
+  const t0 = new Date(); t0.setDate(t0.getDate() - 13);
+  const f = [['Bezoeken', c.vis], ['Aanmeldingen', c.inP.length], ['Tickets', 0]], fm = Math.max(c.vis, c.inP.length, 1);
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">${k.map((x) => `<div class="g" style="padding:18px 20px"><div style="font-size:12.5px;color:var(--mu)">${x[0]}</div><div style="margin-top:6px;font-size:30px;font-weight:700;letter-spacing:-.03em">${x[1]}</div><div style="margin-top:2px;font-size:12px;color:var(--mu)">${x[2]}</div></div>`).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px"><div class="g" style="flex:3 1 420px;min-width:0;padding:20px"><div style="display:flex;justify-content:space-between;gap:12px"><div style="font-size:15px;font-weight:700">Bezoeken per dag</div><div style="font-size:12px;color:var(--mu)">laatste 14 dagen</div></div>
+  <svg viewBox="0 0 140 44" preserveAspectRatio="none" role="img" aria-label="Bezoeken per dag, laatste 14 dagen" style="display:block;width:100%;height:170px;margin-top:16px"><rect x="0" y="43.5" width="140" height=".5" style="fill:var(--line)"></rect>${V.map((n, i) => { const h = n ? Math.max(2, (n / mx) * 40) : 0.6; return `<rect x="${i * 10 + 2}" y="${43.5 - h}" width="6" height="${h}" rx="1.2" class="${i === 13 ? 'b2' : 'b1'}"></rect>`; }).join('')}</svg>
+  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mu)"><span>${day(t0)}</span><span>vandaag · ${V[13]}</span></div></div>
+  <div class="g" style="flex:2 1 300px;min-width:0;padding:20px"><div style="font-size:15px;font-weight:700">Van bezoek tot ticket</div><div style="margin-top:16px;display:flex;flex-direction:column;gap:16px">${f.map((x) => `<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:500">${x[0]}</span><b>${x[1]}</b></div><svg width="100%" height="6" aria-hidden="true" style="display:block;margin-top:6px"><rect width="100%" height="6" rx="3" style="fill:var(--btn)"></rect><rect width="${Math.round((x[1] / fm) * 100)}%" height="6" rx="3" fill="#2F9E6E"></rect></svg></div>`).join('')}</div></div></div>`;
+}
+function leadsTab(c) {
+  const pills = [['alle', 'Alle', c.inP.length], ['ticket', 'Wachtlijst', c.inP.length - c.vipN], ['vip', 'VIP', c.vipN]];
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><div class="seg">${pills.map((p) => `<button class="pill ${S.lijst === p[0] ? 'on' : ''}" data-set="lijst:${p[0]}">${p[1]} ${p[2]}</button>`).join('')}</div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu)">Via <select class="fld" data-in="via"><option value="alle">Alle links</option>${KEYS.map((k) => `<option value="${k}" ${S.via === k ? 'selected' : ''}>${VL[k]}</option>`).join('')}</select></label>
+  <div style="flex:1"></div><input class="fld" data-in="q" aria-label="Zoek op naam, e-mail of Instagram" placeholder="Zoek op naam, e-mail of Instagram" value="${esc(S.q)}" style="flex:0 1 280px;min-width:180px"><button class="btn gr" data-do="csv">Exporteer CSV</button></div>
+  <div class="g" style="overflow-x:auto"><table class="t" style="min-width:820px"><thead><tr><th scope="col" style="width:30%">Lead</th><th scope="col" style="width:19%">Instagram</th><th scope="col" style="width:11%">Gecheckt</th><th scope="col" style="width:12%">Lijst</th><th scope="col" style="width:14%">Via</th><th scope="col" style="width:14%">Aangemeld</th></tr></thead><tbody>
+  ${c.rows.map((l) => `<tr><th scope="row" style="padding:7px 16px;border-bottom:1px solid var(--line);font-weight:400"><button class="lk" data-sel="${l.id}">${av(l)}<span><span style="display:block;font-size:13.5px;font-weight:600;color:var(--tx)">${esc(l.naam)}</span><span style="display:block;font-size:12px;color:var(--mu)">${esc(l.email)}</span></span></button></th>
+  <td>${l.instagram ? `<a href="https://instagram.com/${encodeURIComponent(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>` : '<span style="color:var(--mu)">—</span>'}</td>
+  <td><input type="checkbox" aria-label="Instagram gecheckt" data-ig="${l.id}" ${l.ig_gecheckt ? 'checked' : ''} style="width:18px;height:18px;accent-color:#2F9E6E"></td><td>${chip(l.vip ? 'VIP' : 'Wachtlijst', l.vip ? 'vip' : '')}</td><td>${VL[l.via]}</td><td style="color:var(--mu)">${l.ago === 0 ? 'vandaag' : day(l.aangemeld_op)}</td></tr>`).join('') || `<tr><td style="padding:28px 16px;color:var(--mu)">Nog geen aanmeldingen in deze selectie.</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>`}
+  </tbody></table></div><div style="font-size:12.5px;color:var(--mu)">${c.rows.length} van ${c.inP.length} leads</div>`;
+}
+function linksTab(c) {
+  return `<div class="g" style="overflow-x:auto"><table class="t" style="min-width:640px"><thead><tr><th scope="col" style="width:22%">Link</th><th scope="col" style="width:30%">Adres</th><th scope="col" style="width:16%">Aanmeldingen</th><th scope="col" style="width:16%">Waarvan VIP</th><th scope="col" style="width:16%">Aandeel</th></tr></thead><tbody>
+  ${KEYS.map((k) => { const ls = c.inP.filter((l) => l.via === k), p = k === 'direct' ? '' : k; return `<tr><th scope="row" style="padding:13px 16px;border-bottom:1px solid var(--line);font-weight:600;color:var(--tx);font-size:13.5px">${VL[k]}</th><td><a href="https://www.infomastermind.nl/${p}" target="_blank" rel="noopener">infomastermind.nl/${p}</a></td><td><b>${ls.length}</b></td><td>${ls.filter((l) => l.vip).length}</td><td>${pct(ls.length, c.inP.length)}</td></tr>`; }).join('')}
+  </tbody></table></div><div style="font-size:12.5px;color:var(--mu)">Elke spreker deelt zijn eigen link. Wie zich via die pagina aanmeldt, telt bij die spreker.</div>`;
+}
+function mailsTab() {
+  return `<div class="g" style="overflow-x:auto"><table class="t" style="min-width:640px"><thead><tr><th scope="col" style="width:40%">E-mail</th><th scope="col" style="width:28%">Wordt verstuurd</th><th scope="col" style="width:18%">Status</th><th scope="col" style="width:14%">Template</th></tr></thead><tbody>
+  ${Object.keys(TP).map((k) => `<tr><th scope="row" style="padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;font-weight:400"><span style="display:block;font-size:13.5px;font-weight:600;color:var(--tx)">${TP[k][0]}</span><span style="display:block;font-size:12px;color:var(--mu)">${TP[k][1]}, [voornaam]</span></th><td style="color:var(--mu)">${TP[k][2]}</td><td>${chip('Nog niet gekoppeld', 'grey')}</td><td><button class="btn" data-pv="${k}">Bekijk</button></td></tr>`).join('')}
+  </tbody></table></div><div style="font-size:12.5px;color:var(--mu)">De mails gaan pas uit, en verzonden en geopend worden pas geteld, als de mailkoppeling met Resend aan staat.</div>`;
+}
+function planTab() {
+  return `<div class="g" style="padding:8px 18px">${S.data.plan.map((p) => `<div style="display:flex;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)"><span style="flex:none;width:130px;font-size:12.5px;color:var(--mu)">${esc(p.wanneer)}</span><span style="flex:1;font-size:14px;font-weight:500">${esc(p.wat)}</span><button class="btn" data-planweg="${p.id}" aria-label="Verwijder ${esc(p.wat)}">Weg</button></div>`).join('')}
+  <form id="pf" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 0"><input class="fld" name="wanneer" aria-label="Wanneer" placeholder="Wanneer" style="flex:0 1 150px;min-width:110px"><input class="fld" name="wat" required aria-label="Wat" placeholder="Wat moet er gebeuren?" style="flex:1 1 220px"><button class="btn gr">Toevoegen</button></form></div>`;
+}
+function teamTab() {
+  return `<div class="g" style="padding:8px 18px">${S.data.team.map((m) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">${m.foto ? `<img src="${esc(m.foto)}" alt="" style="flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover">` : `<span class="av" style="width:40px;height:40px">${esc(ini(m.naam || m.email))}</span>`}<span style="flex:1 1 180px;min-width:0"><span style="display:block;font-weight:600;overflow-wrap:anywhere">${esc(m.naam || m.email)}</span><span style="display:block;font-size:12px;color:var(--mu);overflow-wrap:anywhere">${esc(m.email)}</span></span>${chip(m.rol, 'grey')}<label class="btn" style="position:relative;display:inline-flex;align-items:center;overflow:hidden">${m.foto ? 'Andere foto' : 'Foto toevoegen'}<input type="file" accept="image/*" aria-label="Profielfoto kiezen" data-foto="${esc(m.email)}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>`).join('')}
+  <form id="tf" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 0"><input class="fld" name="email" type="email" required aria-label="E-mailadres" placeholder="E-mailadres van je teamlid" style="flex:1 1 220px"><select class="fld" name="rol" aria-label="Rol"><option>Beheerder</option><option>Scanner</option><option selected>Meekijker</option></select><button class="btn gr">Toegang geven</button></form></div>
+  <div style="font-size:12.5px;color:var(--mu)">Wie hier staat kan inloggen met een link per e-mail. Beheerder kan alles wijzigen. Scanner en Meekijker kunnen nu alleen meekijken.</div>`;
+}
+function promoTab() {
+  const box = (t, s) => `<div class="g" style="padding:18px"><div style="font-size:15px;font-weight:700">${t}</div><div style="margin-top:4px;font-size:12.5px;color:var(--mu)">${s}</div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--sub);color:var(--mu)">Nog toe te voegen</div></div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px"><div class="g" style="padding:18px"><div style="font-size:15px;font-weight:700">Kit</div><div style="margin-top:4px;font-size:12.5px;color:var(--mu)">Eigen link per spreker. De deelafbeelding met die spreker groot zit er al in.</div><div style="margin-top:10px">${KEYS.map((k) => { const p = k === 'direct' ? '' : k; return `<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px"><span style="font-weight:600">${VL[k]}</span><a href="https://www.infomastermind.nl/${p}" target="_blank" rel="noopener">infomastermind.nl/${p}</a></div>`; }).join('')}</div></div>
+  ${box('Prompt', 'De vaste prompt waarmee captions, mails en scripts in dezelfde toon blijven.')}${box('Strategie', 'Wie we bereiken, met welke boodschap, via welke kanalen.')}${box('Planning', 'Wat er per week online gaat tot de deuren open gaan.')}</div>`;
+}
+function tixTab() { return `<div class="g" style="padding:40px 24px;text-align:center"><div style="font-size:17px;font-weight:700">Nog geen tickets</div><div style="margin:6px auto 0;max-width:420px;color:var(--mu);line-height:1.5">Tickets met een eigen QR-code en de scanner voor bij de deur komen hier zodra de verkoop open is.</div></div>`; }
+
+function panel(c) {
+  if (S.pv) return `<button class="bk" aria-label="Sluit" data-do="closepv"></button><div class="g pan side-p" role="dialog" aria-label="Voorbeeld van de mail" style="width:min(460px,calc(100% - 24px))"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">${TP[S.pv][0]}</div><div style="font-size:12.5px;color:var(--mu)">Onderwerp: ${TP[S.pv][1]}, [voornaam]</div></div><button class="btn" data-do="closepv">Sluit</button></div><img src="m-mail-${S.pv}.jpg" alt="De mail ${TP[S.pv][1]}" style="display:block;width:100%;border-radius:14px"></div>`;
+  const l = c.leads.filter((x) => String(x.id) === String(S.sel))[0];
+  if (!l) return '';
+  const k = l.vip ? 'wlvip' : 'wl';
+  return `<button class="bk" aria-label="Sluit" data-do="closesel"></button><div class="g pan side-p" role="dialog" aria-label="Lead"><div style="display:flex;align-items:center;gap:12px"><span class="av ${l.vip ? 'vip' : ''}" style="width:44px;height:44px;font-size:14px">${esc(ini(l.naam))}</span><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere">${esc(l.naam)}</div><div style="font-size:12.5px;color:var(--mu)">Aangemeld ${day(l.aangemeld_op)} · ${VL[l.via]}</div></div><button class="btn" data-do="closesel">Sluit</button></div>
+  <div style="display:grid;grid-template-columns:96px 1fr;gap:9px 12px;padding:14px 16px;border-radius:16px;background:var(--sub);font-size:13px"><span style="color:var(--mu)">E-mail</span><a href="mailto:${esc(l.email)}" style="overflow-wrap:anywhere">${esc(l.email)}</a><span style="color:var(--mu)">Instagram</span><span>${l.instagram ? `<a href="https://instagram.com/${encodeURIComponent(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>` : '—'}</span><span style="color:var(--mu)">Lijst</span><span>${chip(l.vip ? 'VIP' : 'Wachtlijst', l.vip ? 'vip' : '')}</span><span style="color:var(--mu)">Via link</span><span>${VL[l.via]}</span></div>
+  <div><div style="font-size:15px;font-weight:700">E-mails van ons</div><div style="display:flex;align-items:center;gap:10px;padding:12px 0;margin-top:8px;border-top:1px solid var(--line)"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">${TP[k][1]}, ${esc(String(l.naam).split(/\s+/)[0])}</div><div style="margin-top:6px">${chip('Nog niet verzonden', 'grey')}</div></div><button class="btn" data-pv="${k}">Bekijk</button></div><div style="font-size:12.5px;color:var(--mu);line-height:1.45">Deze mail gaat uit zodra de mailkoppeling aan staat. Daarna zie je hier of en hoe vaak hij geopend is.</div></div></div>`;
+}
+
+function dashView() {
+  const c = calc(), me = S.data.me;
+  const tabs = [['home', 'Overzicht', ''], ['leads', 'Leads', c.leads.length], ['tix', 'Tickets', 0], ['links', 'Links', KEYS.length], ['mails', 'E-mails', 4], ['plan', 'Planning', S.data.plan.length], ['team', 'Team', S.data.team.length], ['promo', 'Promotie', '']];
+  const T = { home: ['Overzicht', 'Bezoeken, aanmeldingen en omzet in één blik.'], leads: ['Leads', 'Iedereen op de wachtlijst. Klik op een naam voor de details.'], tix: ['Tickets', 'Elk ticket krijgt een eigen QR-code.'], links: ['Links', 'Hoeveel aanmeldingen elke pagina oplevert.'], mails: ['E-mails', 'Wat we versturen en wat ermee gebeurt.'], plan: ['Planning', 'Wat er wanneer gebeurt, voor het hele team.'], team: ['Team', 'Wie mag inloggen en wat ze mogen.'], promo: ['Promotie', 'Alles om het event te verkopen, op één plek.'] }[S.tab];
+  const body = { home: homeTab, leads: leadsTab, tix: tixTab, links: linksTab, mails: mailsTab, plan: planTab, team: teamTab, promo: promoTab }[S.tab](c);
+  const showPer = ['home', 'leads', 'links'].indexOf(S.tab) >= 0;
+  return `<div style="min-height:100vh;box-sizing:border-box;padding:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
+  <aside class="g" style="flex:1 1 210px;border-radius:28px;padding:16px 10px 10px;display:flex;flex-direction:column;gap:4px;background:var(--side)">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 8px 14px"><div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(#17543B,#0B2B20);display:flex;align-items:center;justify-content:center"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="width:24px;height:24px;object-fit:contain"></div><div><div style="font-size:14.5px;font-weight:700;letter-spacing:.04em">INFO <span style="color:var(--gold)">MASTERMIND</span></div><div style="font-size:11.5px;color:var(--mu)">Dashboard · Infoscale</div></div></div>
+    ${tabs.map((t) => `<button class="nav ${S.tab === t[0] ? 'on' : ''}" data-set="tab:${t[0]}"><span style="flex:1">${t[1]}</span><span style="font-size:12px;color:var(--mu)">${t[2]}</span></button>`).join('')}
+    <div style="flex:1;min-height:12px"></div>
+    <button class="nav" data-do="theme"><span style="flex:1;color:var(--mu)">${S.theme === 'dark' ? 'Licht thema' : 'Donker thema'}</span></button>
+    <button class="nav" data-do="uit"><span style="flex:1;color:var(--mu)">Uitloggen</span></button>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 8px 6px;border-top:1px solid var(--line)"><div class="av">${esc(ini(me.naam || me.email))}</div><div style="min-width:0"><div style="font-size:13px;font-weight:600;overflow-wrap:anywhere">${esc(me.naam || me.email)}</div><div style="font-size:11.5px;color:var(--mu)">${esc(me.rol)}</div></div></div>
+  </aside>
+  <main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:6px 8px 24px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px"><div style="flex:1 1 320px"><div style="font-size:12px;font-weight:600;color:var(--mu)">Info Mastermind · februari 2027 · Amsterdam</div><h1 style="margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-.03em">${T[0]}</h1><div style="margin-top:4px;color:var(--mu)">${T[1]}</div></div>
+    ${S.msg ? `<span class="chip red" role="alert">${esc(S.msg)}</span>` : ''}
+    ${showPer ? `<div class="seg">${[['1', 'Vandaag'], ['7', '7 dagen'], ['30', '30 dagen'], ['alles', 'Alles']].map((p) => `<button class="pill ${S.per === p[0] ? 'on' : ''}" data-set="per:${p[0]}">${p[1]}</button>`).join('')}</div>` : ''}</div>
+    ${body}
+  </main>${panel(c)}</div>`;
+}
+
+function draw() {
+  const app = $('#app'); app.className = 'th ' + S.theme;
+  const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
+  app.innerHTML = S.view === 'dash' ? dashView() : S.view === 'login' ? loginView() : `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--mu);padding:24px;text-align:center">${S.view === 'fout' ? 'Het dashboard kon niet laden. Ververs de pagina om het opnieuw te proberen.' : 'Laden…'}</div>`;
+  if (f) { const el = $('[data-in="' + f + '"]'); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-set],[data-do],[data-sel],[data-pv],[data-planweg]'); if (!t) return;
+  const d = t.dataset;
+  if (d.set) { const p = d.set.split(':'); S[p[0]] = p[1]; if (p[0] === 'tab') { S.sel = null; S.pv = null; S.msg = ''; } return draw(); }
+  if (d.sel) { S.sel = d.sel; return draw(); }
+  if (d.pv) { S.pv = d.pv; return draw(); }
+  if (d.planweg) return act({ actie: 'plan_weg', id: Number(d.planweg) });
+  if (d.do === 'closepv') { S.pv = null; return draw(); }
+  if (d.do === 'closesel') { S.sel = null; return draw(); }
+  if (d.do === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('im_theme', S.theme); return draw(); }
+  if (d.do === 'uit') { keep(null, null); S.data = null; S.view = 'login'; S.msg = ''; return draw(); }
+  if (d.do === 'csv') {
+    const c = calc(), out = [['Naam', 'E-mail', 'Instagram', 'Lijst', 'Via', 'Aangemeld']].concat(c.rows.map((l) => [l.naam, l.email, l.instagram ? '@' + l.instagram : '', l.lijst, VL[l.via], new Date(l.aangemeld_op).toLocaleString('nl-NL')]));
+    const cell = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + out.map((r) => r.map(cell).join(';')).join('\n')], { type: 'text/csv' })); a.download = 'info-mastermind-leads.csv'; a.click();
+  }
+});
+document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.in; if (k) { S[k] = e.target.value; draw(); } });
+document.addEventListener('change', (e) => {
+  const d = e.target.dataset || {};
+  if (d.ig) return act({ actie: 'ig', id: Number(d.ig), aan: e.target.checked });
+  if (d.foto) {
+    const f = e.target.files && e.target.files[0]; if (!f || f.type.indexOf('image/') !== 0) return;
+    const img = new Image(); img.onload = () => { const s = 160, cv = document.createElement('canvas'); cv.width = cv.height = s; const m = Math.min(img.width, img.height); cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); act({ actie: 'team_foto', email: d.foto, foto: cv.toDataURL('image/jpeg', 0.82) }); URL.revokeObjectURL(img.src); };
+    img.src = URL.createObjectURL(f);
+  }
+});
+document.addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f).entries());
+  if (f.id === 'pf') return act({ actie: 'plan_erbij', wanneer: v.wanneer, wat: v.wat });
+  if (f.id === 'tf') return act({ actie: 'team_erbij', email: v.email, rol: v.rol });
+  if (f.id === 'lf') {
+    const email = $('#le').value.trim(); S.busy = true; S.msg = ''; draw();
+    let ok = false; try { ok = (await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })).ok; } catch (x) {}
+    S.busy = false; S.msg = ok ? 'Als dit adres toegang heeft, staat er nu een inloglink in je mail. Kijk ook bij ongewenst.' : 'Versturen lukte niet. Probeer het zo nog een keer.'; draw();
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.pv || S.sel)) { if (S.pv) S.pv = null; else S.sel = null; draw(); } });
+
+// Terug van de inloglink: de sleutels staan achter het hekje.
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get('access_token')) { keep(h.get('access_token'), h.get('refresh_token')); history.replaceState({}, '', location.pathname); }
+else if (h.get('error')) { S.msg = 'Deze inloglink werkt niet meer. Vraag een nieuwe aan.'; history.replaceState({}, '', location.pathname); }
+draw(); load();
+})();
+</script>
+</body>
+</html>

@@ -870,6 +870,7 @@ ss: two(left % 60)
 
 const __q = new URLSearchParams(location.search).get('via') || (location.pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').split('/').filter(Boolean).pop() || '');
 comp = new Component({ eventDate: '2027-02-13T12:00:00+01:00', via: __q });
+try { if (!sessionStorage.getItem('imh')) { sessionStorage.setItem('imh', '1'); fetch('/api/hit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pad: __q || '' }), keepalive: true }).catch(() => {}); } } catch (x) {}
 const app = document.getElementById('app'); const frag = document.getElementById('tpl').content.cloneNode(true);
 binds = mount(frag); vals = comp.renderVals(); update(binds); app.appendChild(frag);
 if (comp.componentDidMount) comp.componentDidMount();
