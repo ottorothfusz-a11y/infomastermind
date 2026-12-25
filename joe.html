@@ -641,7 +641,7 @@ section[id]{scroll-margin-top:72px}
 </template>
 <script>
 
-const FORM_ENDPOINT = ''; // adres waar aanmeldingen naartoe gaan
+const FORM_ENDPOINT = '/api/signup'; // adres waar aanmeldingen naartoe gaan
 window.__imSubmit = (d) => { if (!FORM_ENDPOINT) return Promise.resolve(true); try { return fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }).then((r) => r.ok).catch(() => false); } catch (x) { return Promise.resolve(false); } };
 window.__imNav = (k) => { try { history.pushState({}, '', '/' + (k || '')); } catch (x) {} };
 let comp, vals = {}, binds = [];
