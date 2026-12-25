@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     if (await sb.teamRow(email)) {
       await sb.auth('admin/users', { method: 'POST', body: JSON.stringify({ email, email_confirm: true }) }, sb.SVC);
       const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
-      const back = /(^|\.)infoscale\.io$/.test(host) ? 'https://infoscale.io/mastermind' : 'https://www.infomastermind.nl/mastermind';
+      const back = host.split(':')[0] === 'mastermind.infoscale.io' ? 'https://mastermind.infoscale.io/' : 'https://www.infomastermind.nl/mastermind';
       await sb.auth('otp?redirect_to=' + encodeURIComponent(back), { method: 'POST', body: JSON.stringify({ email, create_user: false }) });
     }
   } catch (e) {}
