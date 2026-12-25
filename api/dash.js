@@ -1,5 +1,6 @@
 // Gegevens en acties voor het dashboard. Alleen voor ingelogde teamleden.
 const sb = require('./_sb');
+const mail = require('./_mail');
 const EDIT = ['Eigenaar', 'Beheerder'];
 const ROLLEN = ['Beheerder', 'Scanner', 'Meekijker'];
 
@@ -32,6 +33,14 @@ module.exports = async (req, res) => {
     if (!sb.isMail(email)) return res.status(400).json({ ok: false });
     const rol = ROLLEN.indexOf(b.rol) >= 0 ? b.rol : 'Meekijker';
     r = await sb.rest('mastermind_team?on_conflict=email', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ email, naam: sb.clean(b.naam, 80) || null, rol }) });
+    if (!r.ok) return res.status(502).json({ ok: false });
+    const m = await mail.invite({ email, naam: sb.clean(b.naam, 80), rol, door: me.naam, antwoord: me.email });
+    return res.status(200).json({ ok: true, mail: m.ok, waarom: m.ok ? undefined : m.error });
+  } else if (b.actie === 'team_mail') {
+    const t = await sb.teamRow(sb.clean(b.email, 200).toLowerCase());
+    if (!t) return res.status(404).json({ ok: false });
+    const m = await mail.invite({ email: t.email, naam: t.naam, rol: t.rol, door: me.naam, antwoord: me.email });
+    return res.status(m.ok ? 200 : 502).json({ ok: m.ok, mail: m.ok, waarom: m.ok ? undefined : m.error });
   } else if (b.actie === 'team_foto') {
     const foto = String(b.foto || '');
     if (foto.indexOf('data:image/jpeg;base64,') !== 0 || foto.length > 60000) return res.status(400).json({ ok: false });
