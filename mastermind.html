@@ -136,7 +136,12 @@ async function load() {
   } catch (e) { S.view = 'fout'; }
   draw();
 }
-async function act(body) { const r = await api('/api/dash', { method: 'POST', body: JSON.stringify(body) }); if (r.ok) await load(); else { S.msg = r.status === 403 ? 'Je kunt meekijken, maar niets wijzigen.' : 'Opslaan lukte niet.'; draw(); } }
+async function act(body) {
+  const r = await api('/api/dash', { method: 'POST', body: JSON.stringify(body) }); let j = {}; try { j = await r.json(); } catch (e) {}
+  S.note = ''; S.msg = '';
+  if (r.ok) { if (j.mail === true) S.note = 'Uitnodiging verstuurd naar ' + body.email + '.'; else if (j.mail === false) S.msg = 'Toegevoegd, maar de uitnodiging kon niet verstuurd worden.'; return load(); }
+  S.msg = r.status === 403 ? 'Je kunt meekijken, maar niets wijzigen.' : body.actie === 'team_mail' ? 'De uitnodiging kon niet verstuurd worden.' : 'Opslaan lukte niet.'; draw();
+}
 
 const day = (d) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
 const ago = (iso) => Math.floor((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5);
@@ -213,9 +218,9 @@ function planTab() {
   <form id="pf" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 0"><input class="fld" name="wanneer" aria-label="Wanneer" placeholder="Wanneer" style="flex:0 1 150px;min-width:110px"><input class="fld" name="wat" required aria-label="Wat" placeholder="Wat moet er gebeuren?" style="flex:1 1 220px"><button class="btn gr">Toevoegen</button></form></div>`;
 }
 function teamTab() {
-  return `<div class="g" style="padding:8px 18px">${S.data.team.map((m) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">${m.foto ? `<img src="${esc(m.foto)}" alt="" style="flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover">` : `<span class="av" style="width:40px;height:40px">${esc(ini(m.naam || m.email))}</span>`}<span style="flex:1 1 180px;min-width:0"><span style="display:block;font-weight:600;overflow-wrap:anywhere">${esc(m.naam || m.email)}</span><span style="display:block;font-size:12px;color:var(--mu);overflow-wrap:anywhere">${esc(m.email)}</span></span>${chip(m.rol, 'grey')}<label class="btn" style="position:relative;display:inline-flex;align-items:center;overflow:hidden">${m.foto ? 'Andere foto' : 'Foto toevoegen'}<input type="file" accept="image/*" aria-label="Profielfoto kiezen" data-foto="${esc(m.email)}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>`).join('')}
-  <form id="tf" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 0"><input class="fld" name="email" type="email" required aria-label="E-mailadres" placeholder="E-mailadres van je teamlid" style="flex:1 1 220px"><select class="fld" name="rol" aria-label="Rol"><option>Beheerder</option><option>Scanner</option><option selected>Meekijker</option></select><button class="btn gr">Toegang geven</button></form></div>
-  <div style="font-size:12.5px;color:var(--mu)">Wie hier staat kan inloggen met een code per e-mail. Beheerder kan alles wijzigen. Scanner en Meekijker kunnen nu alleen meekijken.</div>`;
+  return `<div class="g" style="padding:8px 18px">${S.data.team.map((m) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">${m.foto ? `<img src="${esc(m.foto)}" alt="" style="flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover">` : `<span class="av" style="width:40px;height:40px">${esc(ini(m.naam || m.email))}</span>`}<span style="flex:1 1 180px;min-width:0"><span style="display:block;font-weight:600;overflow-wrap:anywhere">${esc(m.naam || m.email)}</span><span style="display:block;font-size:12px;color:var(--mu);overflow-wrap:anywhere">${esc(m.email)}</span></span>${chip(m.rol, 'grey')}<button class="btn" data-mailto="${esc(m.email)}">Stuur uitnodiging</button><label class="btn" style="position:relative;display:inline-flex;align-items:center;overflow:hidden">${m.foto ? 'Andere foto' : 'Foto toevoegen'}<input type="file" accept="image/*" aria-label="Profielfoto kiezen" data-foto="${esc(m.email)}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>`).join('')}
+  <form id="tf" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 0"><input class="fld" name="email" type="email" required aria-label="E-mailadres" placeholder="E-mailadres van je teamlid" style="flex:1 1 220px"><select class="fld" name="rol" aria-label="Rol"><option>Beheerder</option><option>Scanner</option><option selected>Meekijker</option></select><button class="btn gr">Uitnodigen</button></form></div>
+  <div style="font-size:12.5px;color:var(--mu)">Wie je toevoegt krijgt een uitnodiging per mail en kan inloggen met een code. Beheerder kan alles wijzigen. Scanner en Meekijker kunnen nu alleen meekijken.</div>`;
 }
 function promoTab() {
   const box = (t, s) => `<div class="g" style="padding:18px"><div style="font-size:15px;font-weight:700">${t}</div><div style="margin-top:4px;font-size:12.5px;color:var(--mu)">${s}</div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--sub);color:var(--mu)">Nog toe te voegen</div></div>`;
@@ -255,6 +260,7 @@ function dashView() {
     <div class="hd"><div style="min-width:0"><div style="font-size:12px;font-weight:600;color:var(--mu)">Info Mastermind · februari 2027</div><h1>${T[0]}</h1><div class="sb">${T[1]}</div></div>
     ${showPer ? `<div class="seg">${[['1', 'Vandaag'], ['7', '7 dagen'], ['30', '30 dagen'], ['alles', 'Alles']].map((p) => `<button class="pill ${S.per === p[0] ? 'on' : ''}" data-set="per:${p[0]}">${p[1]}</button>`).join('')}</div>` : ''}</div>
     ${S.msg ? `<div class="chip red" role="alert" style="align-self:flex-start">${esc(S.msg)}</div>` : ''}
+    ${S.note ? `<div class="chip" role="status" style="align-self:flex-start">${esc(S.note)}</div>` : ''}
     ${body}
   </main>${panel(c)}</div>`;
 }
@@ -267,13 +273,14 @@ function draw() {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-set],[data-do],[data-sel],[data-pv],[data-planweg]'); if (!t) return;
+  const t = e.target.closest('[data-set],[data-do],[data-sel],[data-pv],[data-planweg],[data-mailto]'); if (!t) return;
   const d = t.dataset;
-  if (d.set) { const p = d.set.split(':'); S[p[0]] = p[1]; if (p[0] === 'tab') { S.sel = null; S.pv = null; S.msg = ''; S.menu = false; window.scrollTo(0, 0); } return draw(); }
+  if (d.set) { const p = d.set.split(':'); S[p[0]] = p[1]; if (p[0] === 'tab') { S.sel = null; S.pv = null; S.msg = ''; S.note = ''; S.menu = false; window.scrollTo(0, 0); } return draw(); }
   if (d.do === 'menu') { S.menu = !S.menu; return draw(); }
   if (d.sel) { S.sel = d.sel; return draw(); }
   if (d.pv) { S.pv = d.pv; return draw(); }
   if (d.planweg) return act({ actie: 'plan_weg', id: Number(d.planweg) });
+  if (d.mailto) { t.disabled = true; t.textContent = 'Bezig…'; return act({ actie: 'team_mail', email: d.mailto }); }
   if (d.do === 'closepv') { S.pv = null; return draw(); }
   if (d.do === 'closesel') { S.sel = null; return draw(); }
   if (d.do === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('im_theme', S.theme); return draw(); }
