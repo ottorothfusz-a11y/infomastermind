@@ -16,6 +16,17 @@ module.exports = async (req, res) => {
 
   const email = sb.clean(b.email, 200).toLowerCase();
   if (!sb.isMail(email)) return res.status(400).json({ ok: false, error: 'e-mail' });
+
+  if (b.code != null) {
+    // De code uit de mail inwisselen voor een inlogbewijs.
+    const token = String(b.code).replace(/\D/g, '').slice(0, 10);
+    if (token.length < 4) return res.status(400).json({ ok: false, error: 'code' });
+    for (const type of ['email', 'magiclink']) {
+      const r = await sb.auth('verify', { method: 'POST', body: JSON.stringify({ type, email, token }) });
+      if (r.ok) { const j = await r.json(); if (j.access_token) return res.status(200).json({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in }); }
+    }
+    return res.status(401).json({ ok: false, error: 'code' });
+  }
   try {
     // Alleen uitgenodigde adressen krijgen een link. Het antwoord is altijd hetzelfde.
     if (await sb.teamRow(email)) {
