@@ -201,9 +201,124 @@ section[id]{scroll-margin-top:72px}
 .cur-bar{width:120px;height:2px;margin:18px auto 0;border-radius:2px;background:rgba(247,241,220,.14);overflow:hidden}
 .cur-bar i{display:block;width:100%;height:100%;background:#E3B95B;animation:curBar 1.15s cubic-bezier(.4,0,.2,1) both}
 
+/* ── Intro: logo, door de O, dan de film ───────────────────────────────── */
+#imi{display:none}
+html.im-lock{scrollbar-color:#050506 #050506}
+html.im-intro #imi{display:block;position:fixed;inset:0;z-index:90;overflow:hidden;contain:strict;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html.im-intro:not(.im-js) #imi{animation:imiSafe .01s linear 7s forwards}
+@keyframes imiSafe{to{visibility:hidden}}
+.imi-hole{position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(5,5,6,var(--lid,1)) calc(var(--r,0px) - .6px),#050506 calc(var(--r,0px) + .6px))}
+.imi-hole::after{content:"";position:absolute;inset:0;opacity:var(--g,0);background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,0) calc(var(--r,0px) - 5px),rgba(255,255,255,.9) calc(var(--r,0px) - .9px),rgba(255,255,255,.9) calc(var(--r,0px) + .9px),rgba(255,255,255,.1) calc(var(--r,0px) + 4px),rgba(255,255,255,0) calc(var(--r,0px) + 12px))}
+.imi-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-family:Montserrat,system-ui,sans-serif;transform-origin:0 0;will-change:transform,opacity;pointer-events:none}
+.imi-line{display:flex;align-items:baseline;gap:.42em;font-size:clamp(20px,6.6vw,58px);line-height:1;letter-spacing:.1em;white-space:nowrap;opacity:0}
+.imi-line b{font-weight:600}
+.imi-mm{font-weight:300;margin-right:-.1em}
+.imi-o{position:relative;display:inline-block;color:transparent}
+.imi-o i{display:inline-block;width:0;height:0}
+.imi-o svg{position:absolute;left:0;top:0;width:1em;height:1em;overflow:visible;display:block}
+.imi-o circle{fill:none;stroke:#FFFFFF}
+.imi-go .imi-line{animation:imiFade 1s ease-out both}
+@keyframes imiFade{from{opacity:0}to{opacity:1}}
+@keyframes imiRise{to{opacity:1;transform:none}}
+/* ── Video-hero ─────────────────────────────────────────────────────────── */
+.hv,.hv-pp,.lu{display:none}
+.hero.hv-on{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:#050506;overflow:hidden}
+.hero.hv-on>.wrap{z-index:2;width:100%;max-width:1224px;box-sizing:border-box}
+.hero.hv-on>div.wrap{flex:1 1 auto;align-items:flex-end!important;padding-top:18px!important;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important}
+.hero.hv-on>div.wrap>div:first-child{position:relative}
+.hero.hv-on>div.wrap>div:first-child::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:-150px;bottom:-90px;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,0) 0,rgba(5,5,6,.44) 104px,rgba(5,5,6,.8) 210px,rgba(5,5,6,.93) 64%,#050506 100%)}
+.hero.hv-on>div.wrap>div:nth-child(2){display:none!important}
+.hero.hv-on .hv{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;background:#050506 50% 30% / cover no-repeat}
+.hv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;background:transparent;transform:scale(var(--hvs,1));transition:transform 1.7s cubic-bezier(.16,.8,.2,1)}
+.hv-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.74) 0,rgba(5,5,6,.2) 15%,rgba(5,5,6,0) 32%)}
+.hero.hv-on .hv-pp{display:flex}
+.hv-pp{position:absolute;right:14px;top:8px;z-index:3;width:38px;height:38px;padding:0;border:0;border-radius:50%;align-items:center;justify-content:center;background:rgba(5,5,6,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(247,241,220,.22);color:#F7F1DC;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hv-pp:hover{background:rgba(5,5,6,.72)}
+.hv-pp:focus-visible{outline:2px solid #E3B95B;outline-offset:2px}
+.hv-pp svg{display:block;width:12px;height:12px;fill:currentColor}
+.hv-pp .ic-play,.hv-pp.off .ic-pause{display:none}
+.hv-pp.off .ic-play{display:block}
+.hero.hv-on .lu{display:block;margin:0 0 14px}
+.hero.hv-still .lu,.hero.hv-still .hv-pp,.hero:has(.h-via) .lu{display:none}
+.lu-n{display:inline-flex;align-items:baseline;white-space:nowrap;font-size:clamp(16px,4.6vw,20px);font-weight:600;line-height:1.3;color:#FFFFFF;text-shadow:0 1px 18px rgba(5,5,6,.7);transition:opacity .45s ease}
+.lu-out .lu-n{opacity:0}
+.lu-k{display:inline-grid;grid-template-columns:0fr;opacity:0;font-weight:400;color:rgba(255,255,255,.78);transition:grid-template-columns .9s cubic-bezier(.3,.7,.2,1),opacity .9s ease .15s}
+.lu-k>i{min-width:0;overflow:hidden;font-style:normal;padding-left:0;transition:padding .9s cubic-bezier(.3,.7,.2,1)}
+.lu-x .lu-k{grid-template-columns:1fr;opacity:1}
+.lu-x .lu-k>i{padding-left:.65em}
+.lu-out .lu-k,.lu-out .lu-k>i{transition:none}
+.hero.hv-on .h-loc,.hero.hv-on .h-par{display:none!important}
+.hero.hv-on .hd{margin-top:0!important}
+html.im-intro .hero.hv-on>div.wrap>div:first-child>*,html.im-intro .hv-pp{opacity:0;transform:translateY(16px)}
+html.im-intro .hero.hv-on>header{opacity:0;transform:translateY(-10px)}
+html.im-intro.im-hero-in .hero.hv-on>header,html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>*,html.im-intro.im-hero-in .hv-pp{animation:imiRise .85s cubic-bezier(.2,.8,.2,1) both}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(1){animation-delay:.06s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(2){animation-delay:.12s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(3){animation-delay:.18s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(4){animation-delay:.24s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(5){animation-delay:.3s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(6){animation-delay:.36s}
+html.im-intro.im-hero-in .hero.hv-on>div.wrap>div:first-child>:nth-child(n+7){animation-delay:.42s}
+html.im-intro.im-hero-in .hv-pp{animation-delay:.5s}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){
+.hero.hv-on>div.wrap{align-items:center!important;justify-content:flex-start!important;padding-top:24px!important;padding-bottom:clamp(40px,7vw,88px)!important}
+.hero.hv-on>div.wrap>div:first-child{flex:0 1 540px!important;text-align:left!important}
+.hero.hv-on>div.wrap>div:first-child::before{display:none}
+.hero.hv-on .hv{background-position:50% 38%}
+.hv video{object-position:50% 38%}
+.hv-scrim{background:linear-gradient(90deg,rgba(5,5,6,.94) 0,rgba(5,5,6,.78) 30%,rgba(5,5,6,.2) 58%,rgba(5,5,6,.06) 100%),linear-gradient(180deg,rgba(5,5,6,.6) 0,rgba(5,5,6,0) 20%,rgba(5,5,6,0) 72%,rgba(5,5,6,.9) 100%)}
+.hv-pp{right:22px;top:auto;bottom:22px}
+}
+@media (max-height:480px){.hero.hv-on .lu{display:none}}
+@media (min-width:600px){.hv-pp{right:22px;top:auto;bottom:22px}}
+@media (orientation:landscape) and (min-width:640px) and (max-height:480px){.hero.hv-on>div.wrap>div:first-child{flex-basis:46%!important;max-width:46%}.hero.hv-on .hd{font-size:26px!important}}
+@media (max-width:359px){.hero.hv-on .btn{font-size:12.5px!important;padding-left:16px!important;padding-right:16px!important;white-space:nowrap}.hero.hv-on .hd{font-size:22px!important}}
+@media (prefers-reduced-motion: reduce){.hv video{transition:none}.lu-n,.lu-k,.lu-k>i{transition:none}}
+/* ── Sprekerskaarten: eerst de foto, dan slow motion ───────────────────── */
+.spk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+.spk.on video{opacity:1}
+html.im-cards .spk-t p{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height 1.1s cubic-bezier(.3,.7,.2,1),margin 1.1s cubic-bezier(.3,.7,.2,1),opacity 1s ease .2s}
+html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
+/* ── Heel langzame glans over de gouden badge ──────────────────────────── */
+.gs{position:relative;display:block;width:190px;margin:-120px auto 0;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
+.gs img{display:block;width:100%}
+.gs i{position:absolute;inset:0;-webkit-mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 68%) 160% 0 / 250% 100% no-repeat;animation:gsShine 9s ease-in-out infinite}
+@keyframes gsShine{0%,12%{background-position:160% 0}72%,100%{background-position:-80% 0}}
+.vbadge i{background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.4) 50%,rgba(255,255,255,0) 68%) 160% 0 / 250% 100% no-repeat;animation:gsShine 9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.gs i,.vbadge i{animation:none}}
+
 </style>
+<script>
+/* Bepaalt zo vroeg mogelijk of de intro speelt en begint alvast met het laden van de film. */
+(function(){
+var d=document.documentElement,w=window,q=new URLSearchParams(location.search),f=q.get('intro');
+var mq=function(s){try{return !!(w.matchMedia&&w.matchMedia(s).matches)}catch(e){return false}};
+var calm=mq('(prefers-reduced-motion: reduce)');
+var save=!!(navigator.connection&&navigator.connection.saveData);
+var seen=false;try{seen=!!sessionStorage.getItem('imIntro')}catch(e){}
+var play=f==='1'||(f!=='0'&&!calm&&!seen&&!location.hash);
+if(play){d.classList.add('im-intro','im-lock');try{history.scrollRestoration='manual'}catch(e){}}
+var base=(w.matchMedia?mq('(orientation: portrait)'):w.innerHeight>w.innerWidth)?'m-film-p':'m-film-l';
+var v=null;
+if(!save&&q.get('video')!=='0'){
+v=document.createElement('video');
+v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;
+v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+v.setAttribute('disablepictureinpicture','');v.setAttribute('disableremoteplayback','');
+v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+v.preload=calm?'none':'auto';v.poster=base+'.jpg';v.src=base+'.mp4';
+}
+w.__im={play:play,calm:calm,save:save,base:base,video:v};
+})();
+</script>
+<link rel="preload" as="image" href="m-film-p.jpg" media="(orientation: portrait)">
+<link rel="preload" as="image" href="m-film-l.jpg" media="(orientation: landscape)">
 </head>
 <body>
+<div id="imi" aria-hidden="true">
+<div class="imi-hole"></div>
+<div class="imi-lock"><div class="imi-line"><b>INF<span class="imi-o">O<i></i><svg viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="40" stroke-width="20"></circle></svg></span></b><span class="imi-mm">MASTERMIND</span></div></div>
+</div>
 <div id="app"></div>
 <template id="tpl">
 <div class="pg" style="width: 100%; overflow: hidden">
@@ -213,17 +328,18 @@ section[id]{scroll-margin-top:72px}
 <section class="hero">
 <header class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 18px; padding-bottom: 14px">
 <button data-act="goHome" aria-label="Naar de hoofdpagina" style="display: inline-flex; align-items: center; gap: 10px; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="display: block; flex: none; height: 17px; width: auto"><span aria-hidden="true" style="flex: none; width: 1px; height: 18px; background: rgba(247,241,220,.32)"></span><span style="font-family: Montserrat, sans-serif; font-size: clamp(12px,1.5vw,16px); letter-spacing: .14em; white-space: nowrap; color: #FFFFFF; line-height: 1"><span style="font-weight: 600">INFO</span> <span style="font-weight: 300">MASTERMIND</span></span></button>
-<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#programma" style="color: #F7F1DC; text-decoration: none">Programma</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
+<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
 <div style="flex: none; max-width: clamp(0px, calc((100vw - 700px) * 999), 320px); overflow: hidden"><button class="btn" data-act="openForm" style="padding: 11px 18px; font-size: 12px; white-space: nowrap">Kom op de wachtlijst</button></div>
 </header>
 <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 36px 48px; padding-top: clamp(24px,5vw,64px); padding-bottom: clamp(48px,7vw,88px)">
 <div style="flex: 1 1 420px; min-width: 0; max-width: 560px; text-align: center">
-<sc-if data-k="isVia"><div style="margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #E3B95B"><span data-h="viaLine"></span></div></sc-if>
-<div style="display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; font-size: 14px; font-weight: 500; color: #E6E2D6"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#E3B95B" style="flex: none"><path fill-rule="evenodd" d="M12 2a7.500 7.500 0 0 0-7.500 7.500c0 5.300 6.200 11.300 7 12a.750.750 0 0 0 1 0c.800-.700 7-6.700 7-12A7.500 7.500 0 0 0 12 2zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400z"></path></svg><span style="color: #FFFFFF; font-weight: 600">Hotel in Amsterdam</span><span aria-hidden="true" style="width: 3px; height: 3px; border-radius: 50%; background: #BDB9AD"></span><span>Februari 2027</span></div>
-<h1 class="hd" style="margin-top: 14px; font-size: clamp(27px,3.9vw,52px); line-height: 1.04; color: #FFFFFF"><span data-h="h1a"></span> <span style="color: #E3B95B">infospace</span></h1>
-<div style="max-height: clamp(0px, calc((100vw - 700px) * 999), 420px); overflow: hidden"><p style="margin: 0; padding-top: 16px; font-size: 17px; line-height: 1.5; color: #E6E2D6">Eén dag in Amsterdam. Vijf talks over sales, crypto, SMMA, AI en e-com, met vragen uit de zaal en lunch aan tafel. <strong style="color: #FFFFFF">Er zijn maar 370 plekken.</strong></p></div>
+<div class="lu" aria-hidden="true"><span class="lu-n"><span class="lu-nm"></span><span class="lu-k"><i></i></span></span></div>
+<sc-if data-k="isVia"><div class="h-via" style="margin-bottom: 12px; font-size: 15px; font-weight: 600; color: #FFFFFF"><span data-h="viaLine"></span></div></sc-if>
+<div class="h-loc" style="display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; font-size: 14px; font-weight: 500; color: #E6E2D6"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#E3B95B" style="flex: none"><path fill-rule="evenodd" d="M12 2a7.500 7.500 0 0 0-7.500 7.500c0 5.300 6.200 11.300 7 12a.750.750 0 0 0 1 0c.800-.700 7-6.700 7-12A7.500 7.500 0 0 0 12 2zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400z"></path></svg><span style="color: #FFFFFF; font-weight: 600">Hotel in Amsterdam</span><span aria-hidden="true" style="width: 3px; height: 3px; border-radius: 50%; background: #BDB9AD"></span><span>Februari 2027</span></div>
+<h1 class="hd" style="margin-top: 14px; font-size: clamp(27px,3.9vw,52px); line-height: 1.04; color: #FFFFFF"><span data-h="h1a"></span> online business</h1>
+<div class="h-par" style="max-height: clamp(0px, calc((100vw - 700px) * 999), 420px); overflow: hidden"><p style="margin: 0; padding-top: 16px; font-size: 17px; line-height: 1.5; color: #E6E2D6">Eén dag in Amsterdam. Vijf talks over sales, crypto, SMMA, AI en e-com, met vragen uit de zaal en lunch aan tafel. <strong style="color: #FFFFFF">Er zijn maar 370 plekken.</strong></p></div>
 <button class="btn" data-act="openForm" style="margin-top: 22px; font-size: 14px; padding: 16px 28px">Ja, ik wil op de wachtlijst</button>
-<div style="margin-top: 12px; font-size: 13px; color: #BDB9AD">Tickets vanaf € 147 · 370 plekken</div>
+<div style="margin-top: 12px; font-size: 13px; color: #BDB9AD">Februari 2027 · Amsterdam · 370 plekken</div>
 
 </div>
 <div style="flex: 1 1 420px; min-width: 0; max-width: 560px; display: flex; flex-direction: column; align-items: center">
@@ -435,32 +551,12 @@ section[id]{scroll-margin-top:72px}
 <sc-if data-k="hasReels">
 <section style="background: linear-gradient(180deg,#0B0B0C,#131315 55%,#0B0B0C)">
 <div class="wrap sec">
-<sc-if data-k="viaNone"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2><p>Op straat en op locatie, met de sprekers en gasten van Wat doe jij voor werk? Tik op een video om hem af te spelen.</p></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-1.jpg" src="m-bram-1.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-joe-1.jpg" src="m-joe-1.mp4" aria-label="Reel met Joël Mbang"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-joel.jpg" alt=""><div class="rt-n"><b>Joël Mbang</b><a href="https://www.instagram.com/mbangofficial/" target="_blank" rel="noopener">@mbangofficial</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · SMMA</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-timothy-1.jpg" src="m-timothy-1.mp4" aria-label="Reel met Timothy Scheek"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-timothy.jpg" alt=""><div class="rt-n"><b>Timothy Scheek</b><a href="https://www.instagram.com/timothyscheek/" target="_blank" rel="noopener">@timothyscheek</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Eerder te gast</span><i>0:30</i></div></div></figure></div></div></sc-if>
-<sc-if data-k="viaBram"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2><p>Bram bij Wat doe jij voor werk? Tik op een video om hem af te spelen.</p></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-1.jpg" src="m-bram-1.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-2.jpg" src="m-bram-2.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure></div></div></sc-if>
-<sc-if data-k="viaJoe"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2><p>Joël bij Wat doe jij voor werk? Tik op de video om hem af te spelen.</p></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-joe-1.jpg" src="m-joe-1.mp4" aria-label="Reel met Joël Mbang"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-joel.jpg" alt=""><div class="rt-n"><b>Joël Mbang</b><a href="https://www.instagram.com/mbangofficial/" target="_blank" rel="noopener">@mbangofficial</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · SMMA</span><i>0:30</i></div></div></figure></div></div></sc-if>
+<sc-if data-k="viaNone"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2><p>Op straat met de sprekers en gasten.</p></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-1.jpg" src="m-bram-1.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-joe-1.jpg" src="m-joe-1.mp4" aria-label="Reel met Joël Mbang"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-joel.jpg" alt=""><div class="rt-n"><b>Joël Mbang</b><a href="https://www.instagram.com/mbangofficial/" target="_blank" rel="noopener">@mbangofficial</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · SMMA</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-timothy-1.jpg" src="m-timothy-1.mp4" aria-label="Reel met Timothy Scheek"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-timothy.jpg" alt=""><div class="rt-n"><b>Timothy Scheek</b><a href="https://www.instagram.com/timothyscheek/" target="_blank" rel="noopener">@timothyscheek</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Eerder te gast</span><i>0:30</i></div></div></figure></div></div></sc-if>
+<sc-if data-k="viaBram"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-1.jpg" src="m-bram-1.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure><figure class="rt"><video class="rv" playsinline preload="none" poster="m-bram-2.jpg" src="m-bram-2.mp4" aria-label="Reel met Bram Konings"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-bram.jpg" alt=""><div class="rt-n"><b>Bram Konings</b><a href="https://www.instagram.com/bramkoningsprivate/" target="_blank" rel="noopener">@bramkoningsprivate</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · E-com</span><i>0:30</i></div></div></figure></div></div></sc-if>
+<sc-if data-k="viaJoe"><div class="rwrap"><div class="rl"><h2 class="hd hs"><span data-h="reelsTitle"></span></h2></div><div class="reels"><figure class="rt"><video class="rv" playsinline preload="none" poster="m-joe-1.jpg" src="m-joe-1.mp4" aria-label="Reel met Joël Mbang"></video><div class="rt-o"><div class="rt-h"><img class="rt-a" src="m-av-joel.jpg" alt=""><div class="rt-n"><b>Joël Mbang</b><a href="https://www.instagram.com/mbangofficial/" target="_blank" rel="noopener">@mbangofficial</a></div><img class="rt-w" src="m-wdjvw.webp" alt="Wat doe jij voor werk?"></div><span class="rt-p"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F7F1DC"><path d="M8 5.500v13a.800.800 0 0 0 1.200.700l10.500-6.500a.800.800 0 0 0 0-1.400L9.200 4.800A.800.800 0 0 0 8 5.500z"></path></svg></span><div class="rt-f"><span class="pill">Spreker · SMMA</span><i>0:30</i></div></div></figure></div></div></sc-if>
 </div>
 </section>
 </sc-if>
-
-<section id="programma" style="background: #0B0B0C">
-<div class="wrap sec" style="display: flex; flex-wrap: wrap; gap: 40px 64px; padding-top: 0">
-<div style="flex: 1 1 320px; min-width: 0">
-<h2 class="hd hs">Het programma</h2>
-<p style="margin: 22px 0 0; font-size: 17px; line-height: 1.6; color: #E6E2D6">Elke spreker staat ongeveer 35 minuten op het podium en neemt daarna vragen uit de zaal.</p>
-<div style="max-height: clamp(0px, calc((100vw - 700px) * 999), 120px); overflow: hidden"><button class="btn" data-act="openForm" style="margin-top: 28px">Kom op de wachtlijst</button></div>
-</div>
-<div style="flex: 1.3 1 380px; min-width: 0">
-<div class="row"><b>11:00</b><span>Deuren open</span></div>
-<div class="row"><b>12:00</b><span>Opening</span></div>
-<div class="row"><b>Blok 1</b><span>Joël Mbang en Bram Konings, elk met Q&amp;A</span></div>
-<div class="row"><b>Lunch</b><span>60 minuten, geserveerd aan tafel</span></div>
-<div class="row"><b>Blok 2</b><span>Leon Gattas, Levi van der Waarden en Robert Nass, elk met Q&amp;A</span></div>
-<div class="row"><b>Panel</b><span>Alle sprekers samen op het podium: stel je vraag aan wie je wilt</span></div>
-<div class="row"><b>18:30</b><span>Afsluiting en groepsfoto</span></div>
-<div class="row" style="border-bottom: 1px solid #2E2E32"><b>Avond</b><span>VIP-busjes naar de salonboot (alleen met bootticket)</span></div>
-</div>
-</div>
-</section>
 
 <section id="tickets" style="background: linear-gradient(180deg,#0B0B0C,#050506 38%); position: relative; overflow: hidden">
 <div class="wrap sec">
@@ -477,7 +573,7 @@ section[id]{scroll-margin-top:72px}
 </div>
 
 <div style="background: #0D0D0D; border: 1px solid #E3B95B; border-radius: 22px; padding: 0 24px 26px; display: flex; flex-direction: column">
-<img src="m-badge-goud.webp" alt="Gouden badge met het Info Mastermind-logo en de tekst De boot" style="display: block; width: 190px; margin: -120px auto 0; filter: drop-shadow(0 16px 24px rgba(0,0,0,.4))">
+<span class="gs"><img src="m-badge-goud.webp" alt="Gouden badge met het Info Mastermind-logo en de tekst De boot"><i aria-hidden="true"></i></span>
 <div class="caps" style="text-align: center; margin: 18px 0 6px; color: #E3B95B">VIP · ticket + de boot</div>
 <h3 class="hd" style="font-size: 42px; text-align: center; color: #E3B95B">€ 897</h3>
 <p style="margin: 10px 0 0; text-align: center; line-height: 1.45; color: #E6E2D6">€ 147 voor de dag + € 750 voor de avond op het water.</p>
@@ -504,7 +600,7 @@ section[id]{scroll-margin-top:72px}
 <div class="wrap sec" style="max-width: 860px; padding-top: 0">
 <h2 class="hd hs">Veelgestelde vragen</h2>
 <div style="margin-top: 36px; display: flex; flex-direction: column">
-<details class="fq" open><summary><h3>Waar en wanneer is het?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>In een hotel in Amsterdam, in februari 2027. De exacte locatie en datum volgen. De deuren gaan om 11:00 open, het programma loopt van 12:00 tot ongeveer 18:30.</p></details>
+<details class="fq" open><summary><h3>Waar en wanneer is het?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>In een hotel in Amsterdam, in februari 2027. De exacte locatie, datum en tijden volgen.</p></details>
 <details class="fq"><summary><h3>Hoe werkt aanmelden?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Je vult je naam, e-mail en Instagram in, en met wie je bent en aan tafel wilt zitten. Wij maken vooraf de tafelindeling.</p></details>
 <details class="fq"><summary><h3>Wat zit er bij het ticket?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>De hele dag in de zaal, alle talks en het panel, lunch aan tafel en koffie en thee.</p></details>
 <details class="fq"><summary><h3>Wat is de boot?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Na afloop gaan de sprekers en een kleine groep gasten met VIP-busjes naar een salonboot voor twee uur varen, met diner en champagne. De boot is een upgrade: € 750 bovenop je ticket van € 147, samen € 897. Er zijn maar een paar plekken.</p></details>
@@ -528,14 +624,14 @@ section[id]{scroll-margin-top:72px}
 <sc-if data-k="tbIn">
 <div style="position: fixed; left: 0; right: 0; top: 0; z-index: 40; max-height: clamp(0px, calc((100vw - 700px) * 999), 90px); overflow: hidden; pointer-events: none"><div class="tb tb-in"><div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; padding-bottom: 12px">
 <button data-act="goHome" aria-label="Naar de hoofdpagina" style="display: inline-flex; align-items: center; gap: 10px; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="display: block; flex: none; height: 17px; width: auto"><span aria-hidden="true" style="flex: none; width: 1px; height: 18px; background: rgba(247,241,220,.32)"></span><span style="font-family: Montserrat, sans-serif; font-size: clamp(12px,1.5vw,16px); letter-spacing: .14em; white-space: nowrap; color: #FFFFFF; line-height: 1"><span style="font-weight: 600">INFO</span> <span style="font-weight: 300">MASTERMIND</span></span></button>
-<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#programma" style="color: #F7F1DC; text-decoration: none">Programma</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
+<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
 <div style="flex: none; max-width: clamp(0px, calc((100vw - 700px) * 999), 320px); overflow: hidden"><button class="btn" data-act="openForm" style="padding: 11px 18px; font-size: 12px; white-space: nowrap">Kom op de wachtlijst</button></div>
 </div></div></div>
 </sc-if>
 <sc-if data-k="tbOut">
 <div style="position: fixed; left: 0; right: 0; top: 0; z-index: 40; max-height: clamp(0px, calc((100vw - 700px) * 999), 90px); overflow: hidden; pointer-events: none"><div class="tb tb-out"><div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; padding-bottom: 12px">
 <button data-act="goHome" aria-label="Naar de hoofdpagina" style="display: inline-flex; align-items: center; gap: 10px; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer"><img src="m-wdjvw.webp" alt="Wat doe jij voor werk?" style="display: block; flex: none; height: 17px; width: auto"><span aria-hidden="true" style="flex: none; width: 1px; height: 18px; background: rgba(247,241,220,.32)"></span><span style="font-family: Montserrat, sans-serif; font-size: clamp(12px,1.5vw,16px); letter-spacing: .14em; white-space: nowrap; color: #FFFFFF; line-height: 1"><span style="font-weight: 600">INFO</span> <span style="font-weight: 300">MASTERMIND</span></span></button>
-<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#programma" style="color: #F7F1DC; text-decoration: none">Programma</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
+<div style="flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center"><span style="width: 1px; height: 22px"></span><nav style="flex: none; display: flex; gap: 26px; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap"><a href="#leren" style="color: #F7F1DC; text-decoration: none">Wat je leert</a><a href="#sprekers" style="color: #F7F1DC; text-decoration: none">Sprekers</a><a href="#tickets" style="color: #F7F1DC; text-decoration: none">Tickets</a></nav></div>
 <div style="flex: none; max-width: clamp(0px, calc((100vw - 700px) * 999), 320px); overflow: hidden"><button class="btn" data-act="openForm" style="padding: 11px 18px; font-size: 12px; white-space: nowrap">Kom op de wachtlijst</button></div>
 </div></div></div>
 </sc-if>
@@ -810,12 +906,12 @@ stkOut: !!st.fabLeaving && !st.open && !st.info && !st.doc,
 isVip: !!st.vip,
 goBram: go('bram'), goJoe: go('joe'), goLeon: go('leon'), goLevi: go('levi'), goRobert: go('robert'), goHome: go(''),
 curtain: !!st.curtain, curText: st.curText || '',
-reelsTitle: via ? 'Reels van ' + VIA[via].split(' ')[0] : 'Reels',
+reelsTitle: via ? VIA[via].split(' ')[0] + ' bij Wat doe jij voor werk?' : 'Wat doe jij voor werk?',
 hasReels: !via || via === 'bram' || via === 'joe',
 viaNone: !via, isVia: !!via, gridBram: !via || via === 'bram',
 viaBram: via === 'bram', viaJoe: via === 'joe', viaLeon: via === 'leon', viaLevi: via === 'levi', viaRobert: via === 'robert',
 viaLine: via ? VIA[via] + ' nodigt je uit' : '',
-h1a: via ? 'Leer van ' + VIA[via].split(' ')[0] + ' en vier andere namen uit de' : 'Leer van de vijf grootste namen van de',
+h1a: via ? 'Leer van ' + VIA[via].split(' ')[0] + ' en vier andere namen in' : 'Leer van de vijf grootste namen in',
 notVip: !st.vip,
 wlTitle: st.vip ? 'VIP-wachtlijst' : 'Wachtlijst',
 wlCta: st.vip ? 'Zet me op de VIP-wachtlijst' : 'Zet me op de wachtlijst',
@@ -874,6 +970,264 @@ try { if (!sessionStorage.getItem('imh')) { sessionStorage.setItem('imh', '1'); 
 const app = document.getElementById('app'); const frag = document.getElementById('tpl').content.cloneNode(true);
 binds = mount(frag); vals = comp.renderVals(); update(binds); app.appendChild(frag);
 if (comp.componentDidMount) comp.componentDidMount();
+
+/* ── Video-hero en intro (door de O van INFO) ─────────────────────────────
+   De film is een losse mp4 (staand of liggend, gekozen in de <head>). De
+   naam in beeld loopt gelijk met de film via onderstaande lijst: t = start
+   van het blok in seconden. De lijst wordt gevuld door tools/build_film.py. */
+(function () {
+  const CUES = /*IM_CUES*/[{"t":0.0,"n":"Bram Konings","k":"E-com","s":3.8},{"t":6.6,"n":"Joël Mbang","k":"SMMA","s":8.8},{"t":11.6,"n":"Leon Gattas","k":"AI","s":13.6},{"t":16.4,"n":"Levi van der Waarden","k":"Sales","s":18.6},{"t":21.4,"n":"Robert Nass","k":"Crypto","s":23.6}]/*IM_CUES_END*/;
+  const im = window.__im || {};
+  const html = document.documentElement;
+  const imi = document.getElementById('imi');
+  const hero = document.querySelector('#app .hero');
+  html.classList.add('im-js');
+  const unlock = () => { html.classList.remove('im-lock'); try { history.scrollRestoration = 'auto'; } catch (x) {} };
+  const dropIntro = () => { unlock(); html.classList.remove('im-intro', 'im-hero-in'); if (imi && imi.parentNode) imi.parentNode.removeChild(imi); };
+  const lu = hero && hero.querySelector('.lu');
+  if (!hero || !lu || !CUES.length) { dropIntro(); return; }
+
+  const base = im.base || 'm-film-p';
+  const v = im.video || null;
+  const withIntro = !!(im.play && imi);
+  let started = !withIntro, userPaused = !!im.calm, inView = true, armed = false, posterOk = false, alive = true, pp = null;
+
+  /* ---------- film als achtergrond van de hero ---------- */
+  const hv = document.createElement('div');
+  hv.className = 'hv'; hv.setAttribute('aria-hidden', 'true');
+  hv.style.backgroundImage = 'url("' + base + '.jpg")';
+  if (withIntro) hv.style.setProperty('--hvs', '1.14');
+  if (v) hv.appendChild(v);
+  const scrim = document.createElement('div'); scrim.className = 'hv-scrim'; hv.appendChild(scrim);
+  hero.appendChild(hv);
+  hero.classList.add('hv-on');
+  if (!v) hero.classList.add('hv-still');
+
+  /* Ontbreekt de film, dan terug naar de gewone hero. */
+  const revert = () => {
+    if (!alive) return; alive = false;
+    hero.classList.remove('hv-on', 'hv-still');
+    try { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (x) {}
+    if (hv.parentNode) hv.parentNode.removeChild(hv);
+    if (pp && pp.parentNode) pp.parentNode.removeChild(pp);
+  };
+  const pim = new Image();
+  pim.onload = () => { posterOk = true; };
+  pim.onerror = revert;
+  pim.src = base + '.jpg';
+
+  /* ---------- naam van de spreker, gelijk met de film; de expertise schuift erbij zodra de slow motion begint ---------- */
+  const nEl = lu.querySelector('.lu-n'), nm = nEl.querySelector('.lu-nm'), kEl = nEl.querySelector('.lu-k'), kIn = kEl.querySelector('i');
+  let cur = -1, swapT = 0;
+  const put = (i) => { nm.textContent = CUES[i].n; kIn.textContent = CUES[i].k; };
+  const show = (i) => {
+    const first = cur < 0; cur = i; clearTimeout(swapT);
+    if (first) { put(i); return; }
+    lu.classList.add('lu-out');
+    swapT = setTimeout(() => { lu.classList.remove('lu-x'); put(i); void lu.offsetWidth; lu.classList.remove('lu-out'); tick(); }, 450);
+  };
+  const tick = () => {
+    if (!v) return;
+    const t = v.currentTime || 0; let i = 0;
+    for (let j = 1; j < CUES.length; j++) if (t >= CUES[j].t - 0.015) i = j;
+    if (i !== cur) { show(i); return; }
+    if (!lu.classList.contains('lu-out')) lu.classList.toggle('lu-x', t >= (CUES[i].s || CUES[i].t));
+  };
+  show(0);
+
+  /* ---------- afspelen, pauzeren, zuinig zijn ---------- */
+  const tryPlay = () => {
+    let p; try { p = v.play(); } catch (x) { return; }
+    if (p && p.catch) p.catch((e) => {
+      if (!e || e.name !== 'NotAllowedError' || armed) return;
+      /* Autoplay geweigerd (bijvoorbeeld energiebesparing op iPhone): start bij de eerste aanraking. */
+      armed = true;
+      const names = ['touchend', 'click', 'keydown'];
+      const go = () => { names.forEach((n) => document.removeEventListener(n, go, true)); armed = false; if (!userPaused) sync(); };
+      names.forEach((n) => document.addEventListener(n, go, true));
+    });
+  };
+  const sync = () => {
+    if (!v || !alive) return;
+    if (started && !userPaused && inView && !document.hidden) { if (v.paused) tryPlay(); }
+    else if (!v.paused) v.pause();
+  };
+  if (v) {
+    pp = document.createElement('button');
+    pp.type = 'button'; pp.className = 'hv-pp';
+    pp.innerHTML = '<svg class="ic-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx=".8"></rect><rect x="7" y="1.5" width="3" height="9" rx=".8"></rect></svg><svg class="ic-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.4v9.2a.5.5 0 0 0 .77.42l7.1-4.6a.5.5 0 0 0 0-.84L3.77.98A.5.5 0 0 0 3 1.4z"></path></svg>';
+    const setPP = () => { const off = v.paused; pp.classList.toggle('off', off); pp.setAttribute('aria-label', off ? 'Speel de video af' : 'Pauzeer de video'); };
+    pp.addEventListener('click', () => { userPaused = !v.paused; sync(); });
+    v.addEventListener('play', setPP); v.addEventListener('pause', setPP); setPP();
+    hero.appendChild(pp);
+    v.addEventListener('error', () => { hero.classList.add('hv-still'); if (v.parentNode) v.parentNode.removeChild(v); });
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const f = () => { tick(); v.requestVideoFrameCallback(f); };
+      v.requestVideoFrameCallback(f);
+    } else {
+      let raf = 0;
+      const f = () => { tick(); raf = v.paused ? 0 : requestAnimationFrame(f); };
+      v.addEventListener('playing', () => { if (!raf) raf = requestAnimationFrame(f); });
+    }
+    v.addEventListener('timeupdate', tick); v.addEventListener('seeked', tick);
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.05 }).observe(hero);
+    document.addEventListener('visibilitychange', sync);
+  }
+
+  /* ---------- sprekerskaarten: drie seconden foto, dan één kaart tegelijk in slow motion ---------- */
+  if (!im.calm && !im.save) {
+    const since = new WeakMap(), last = new WeakMap();
+    let busy = null, rest = 0, fails = 0, timer = 0;
+    html.classList.add('im-cards');
+    const share = (el) => { const r = el.getBoundingClientRect(), h = window.innerHeight; return r.height ? Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.min(r.height, h) : 0; };
+    const stop = () => {
+      if (!busy) return; const b = busy; busy = null; rest = Date.now() + 1200;
+      b.card.classList.remove('on');
+      setTimeout(() => { try { b.vid.pause(); } catch (x) {} b.vid.remove(); }, 1150);
+    };
+    const play = (card, name) => {
+      const vid = document.createElement('video');
+      vid.muted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
+      busy = { card, vid, at: Date.now() }; last.set(card, Date.now());
+      const me = busy, bad = () => { if (busy === me) stop(); if (++fails > 2) { clearInterval(timer); html.classList.remove('im-cards'); } };
+      vid.addEventListener('playing', () => { if (busy === me) { fails = 0; card.classList.add('on'); } });
+      vid.addEventListener('timeupdate', () => { if (busy === me && vid.duration && vid.currentTime > vid.duration - 1.1) stop(); });
+      vid.addEventListener('ended', () => { if (busy === me) stop(); });
+      vid.addEventListener('error', bad);
+      vid.src = 'm-sp-' + name + '.mp4';
+      card.querySelector('img').insertAdjacentElement('afterend', vid);
+      const p = vid.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'AbortError') return; bad(); });
+    };
+    timer = setInterval(() => {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (busy && (!busy.card.isConnected || share(busy.card) < 0.35 || now - busy.at > 14000)) stop();
+      let best = null;
+      document.querySelectorAll('.spk').forEach((c) => {
+        if (share(c) < 0.6) { since.delete(c); return; }
+        if (!since.has(c)) since.set(c, now);
+        if (now - since.get(c) >= 3000) c.classList.add('seen');
+        const g = c.querySelector('img'), m = g && /m-(bram|joe|leon|levi|robert)\.webp/.exec(g.getAttribute('src') || '');
+        if (!m || now - since.get(c) < 3000) return;
+        const l = last.get(c) || 0;
+        if (!best || l < best.l) best = { c, l, n: m[1] };
+      });
+      if (best && !busy && now >= rest) play(best.c, best.n);
+    }, 400);
+  }
+
+  if (!withIntro) { dropIntro(); sync(); return; }
+
+  /* ---------- intro ---------- */
+  const lock = imi.querySelector('.imi-lock'), hole = imi.querySelector('.imi-hole'), line = imi.querySelector('.imi-line'),
+    oEl = imi.querySelector('.imi-o'), svg = oEl.querySelector('svg'), circ = svg.querySelector('circle');
+  const T = { lid: 1650, zoom: 1700, dur: 2100, wait: 1200 };   // milliseconden: logo staat stil, dan rustig door de O
+  let geo = null, t0 = 0, raf = 0, phase = 0, zp = null, uiIn = false, finished = false, skipping = false, queued = false;
+  try { sessionStorage.setItem('imIntro', '1'); } catch (x) {}
+
+  /* Legt een zuivere cirkel precies op de plek van de letter O. */
+  const measure = () => {
+    const fs = parseFloat(getComputedStyle(line).fontSize) || 28;
+    let asc = fs * 0.712, desc = fs * 0.012, inkL = fs * 0.045, inkW = fs * 0.72, stem = fs * 0.14;
+    try {
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = '600 ' + fs + 'px Montserrat, system-ui, sans-serif';
+      const mo = c.measureText('O'), mi = c.measureText('I');
+      if (mo.actualBoundingBoxAscent > 0) {
+        asc = mo.actualBoundingBoxAscent; desc = Math.max(0, mo.actualBoundingBoxDescent);
+        inkL = -mo.actualBoundingBoxLeft; inkW = mo.actualBoundingBoxRight + mo.actualBoundingBoxLeft;
+        const w = mi.actualBoundingBoxRight + mi.actualBoundingBoxLeft; if (w > 1) stem = w;
+      }
+    } catch (x) {}
+    const D = asc + desc, s = Math.min(D * 0.3, stem);
+    const or = oEl.getBoundingClientRect(), baseY = oEl.querySelector('i').getBoundingClientRect().bottom;
+    svg.style.left = (inkL + (inkW - D) / 2) + 'px'; svg.style.top = (baseY - asc - or.top) + 'px'; svg.style.width = D + 'px'; svg.style.height = D + 'px';
+    const sw = 100 * s / D;
+    circ.setAttribute('r', (50 - sw / 2).toFixed(2)); circ.setAttribute('stroke-width', sw.toFixed(2));
+    const rr = svg.getBoundingClientRect();
+    geo = { ox: rr.left + rr.width / 2, oy: rr.top + rr.height / 2, r: Math.max(2, D / 2 - s + .5) };
+  };
+  const paint = (cx, cy, r) => { const st = hole.style; st.setProperty('--x', cx.toFixed(2) + 'px'); st.setProperty('--y', cy.toFixed(2) + 'px'); st.setProperty('--r', r.toFixed(2) + 'px'); };
+  const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  const beginZoom = (now) => {
+    const w = imi.clientWidth, h = imi.clientHeight, land = w > h;
+    const tx = w * (land ? 0.66 : 0.5), ty = h * (land ? 0.37 : 0.31);
+    const far = Math.max(Math.hypot(tx, ty), Math.hypot(w - tx, ty), Math.hypot(tx, h - ty), Math.hypot(w - tx, h - ty));
+    const kEnd = (far + 24) / geo.r;
+    zp = { t: now, tx, ty, kEnd, K: kEnd * 1.7 };
+    started = true; sync(); hv.style.setProperty('--hvs', '1');
+  };
+  const zoomFrame = (p) => {
+    const k = Math.pow(zp.K, ease(p)), m = 1 - Math.pow(1 - Math.min(1, p * 1.6), 3);
+    const cx = geo.ox + (zp.tx - geo.ox) * m, cy = geo.oy + (zp.ty - geo.oy) * m;
+    paint(cx, cy, geo.r * k);
+    const a = Math.max(0, 1 - (k - 1) / 2.4);
+    if (a > 0) {
+      lock.style.transform = 'translate(' + (cx - k * geo.ox).toFixed(2) + 'px,' + (cy - k * geo.oy).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+      lock.style.opacity = a.toFixed(3);
+    }
+    lock.style.visibility = a > 0 ? '' : 'hidden';
+    hole.style.setProperty('--g', Math.min(1, (k - 1) / 1.4).toFixed(3));
+    return k;
+  };
+  const heroIn = () => { if (!uiIn) { uiIn = true; html.classList.add('im-hero-in'); } };
+  const onKey = (e) => { if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') skip(); };
+  const onScroll = () => { if ((window.scrollY || 0) > 2) skip(); };
+  const onResize = () => { if (finished || !t0 || phase > 1) return; measure(); if (phase === 1) paint(geo.ox, geo.oy, geo.r); };
+  const finish = () => {
+    if (finished) return; finished = true;
+    cancelAnimationFrame(raf);
+    unlock(); heroIn();
+    if (!started) { started = true; hv.style.setProperty('--hvs', '1'); sync(); }
+    if (imi.parentNode) imi.parentNode.removeChild(imi);
+    document.removeEventListener('keydown', onKey, true); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
+    setTimeout(() => html.classList.remove('im-intro', 'im-hero-in'), 1600);
+  };
+  const skip = () => {
+    if (finished || skipping) return; skipping = true;
+    unlock();
+    imi.style.transition = 'opacity .22s ease'; imi.style.opacity = '0';
+    if (!started) { started = true; hv.style.setProperty('--hvs', '1'); sync(); }
+    heroIn();
+    setTimeout(finish, 230);
+  };
+  const loop = (now) => {
+    if (finished) return;
+    try { step(now); } catch (x) { finish(); }
+  };
+  const step = (now) => {
+    const t = now - t0;
+    if (phase === 0 && t >= T.lid) { paint(geo.ox, geo.oy, geo.r); phase = 1; }
+    if (phase >= 1) hole.style.setProperty('--lid', Math.max(0, 1 - (t - T.lid) / 420).toFixed(3));
+    if (phase === 1 && t >= T.zoom && (posterOk || !alive || (v && v.readyState >= 2) || t >= T.zoom + T.wait)) { beginZoom(now); phase = 2; }
+    if (phase === 2) {
+      const p = Math.min(1, (now - zp.t) / T.dur), k = zoomFrame(p);
+      if (k >= zp.kEnd * 0.42) heroIn();
+      if (k >= zp.kEnd || p >= 1) { finish(); return; }
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  const begin = () => {
+    if (finished || t0) return;
+    try { measure(); } catch (x) { finish(); return; }
+    imi.classList.add('imi-go');
+    t0 = performance.now(); raf = requestAnimationFrame(loop);
+    setTimeout(finish, 9000);   // noodrem
+  };
+  const whenVisible = () => {
+    if (queued) return; queued = true;
+    if (!document.hidden) { begin(); return; }
+    const h = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', h); begin(); } };
+    document.addEventListener('visibilitychange', h);
+  };
+  imi.addEventListener('pointerdown', skip); imi.addEventListener('click', skip);
+  imi.addEventListener('wheel', (e) => { if (e.cancelable) e.preventDefault(); skip(); }, { passive: false });
+  imi.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', onKey, true); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize);
+  const fontsIn = () => { if (!t0) whenVisible(); else onResize(); };
+  try { Promise.all([document.fonts.load('600 64px Montserrat', 'INFO'), document.fonts.load('300 20px Montserrat', 'MASTERMIND')]).then(fontsIn, fontsIn); } catch (x) { whenVisible(); }
+  setTimeout(whenVisible, 900);
+})();
 
 </script>
 </body>
