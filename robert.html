@@ -26,7 +26,8 @@ var d=document.documentElement,w=window,q=new URLSearchParams(location.search),f
 var mq=function(s){try{return !!(w.matchMedia&&w.matchMedia(s).matches)}catch(e){return false}};
 var calm=mq('(prefers-reduced-motion: reduce)');
 var save=!!(navigator.connection&&navigator.connection.saveData);
-var seen=false;try{seen=!!sessionStorage.getItem('imIntro')}catch(e){}
+/* Bij openen en verversen speelt hij; ga je met de terugknop terug, dan niet nog een keer. */
+var seen=false;try{seen=!!sessionStorage.getItem('imIntro')&&performance.getEntriesByType('navigation')[0].type==='back_forward'}catch(e){}
 var bot=/bot|crawl|spider/i.test(navigator.userAgent);
 var play=f==='1'||(f!=='0'&&!calm&&!seen&&!bot&&!location.hash);
 if(play){d.classList.add('im-intro','im-lock');try{history.scrollRestoration='manual'}catch(e){}}
@@ -296,7 +297,7 @@ html.im-intro:not(.im-js) #imi{animation:imiSafe .01s linear 7s forwards}
 .hero.hv-on .hd{margin-top:0!important;text-wrap:balance}
 @media (min-width:900px),(orientation:landscape) and (min-width:640px){
 .hero.hv-on>div.wrap{align-items:center!important;justify-content:flex-start!important;padding-top:24px!important;padding-bottom:clamp(40px,7vw,88px)!important}
-.hero.hv-on>div.wrap>div:first-child{flex:0 1 540px!important;text-align:left!important}
+.hero.hv-on>div.wrap>div:first-child{flex:0 1 660px!important;max-width:min(660px,46vw)!important;text-align:left!important}
 .hero.hv-on>div.wrap>div:first-child::before{display:none}
 .hv-m{background-position:50% 38%}
 .hv video{object-position:50% 38%}
@@ -313,14 +314,36 @@ html.im-intro:not(.im-js) #imi{animation:imiSafe .01s linear 7s forwards}
 /* ── Sprekerskaarten: eerst de foto, dan slow motion ───────────────────── */
 .spk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 .spk.on video{opacity:1}
+@media (hover:hover){.spk{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease}.spk:hover{transform:translateY(-5px);box-shadow:0 0 0 1.5px #E3B95B,0 22px 44px rgba(0,0,0,.5)}.spk:hover video{transition-duration:.35s}}
 html.im-cards .spk-t p{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height 1.1s cubic-bezier(.3,.7,.2,1),margin 1.1s cubic-bezier(.3,.7,.2,1),opacity 1s ease .2s}
 html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
-/* ── Heel langzame glans over de gouden badge ──────────────────────────── */
+/* ── Vijf businessmodellen, en wat je ermee doet ───────────────────────── */
+.bm-in{margin:14px 0 0;font-size:17px;line-height:1.5;color:#E6E2D6}
+.bm-l{margin-top:26px;display:grid}
+.bm{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;border-top:1px solid #2E2E32;background:none;color:#F7F1DC;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bm-a{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#131315}
+.bm-a img{display:block;width:100%;height:100%;object-fit:cover}
+.bm-t{min-width:0}
+.bm b{display:inline-block;font-size:22px;line-height:1;margin-right:10px}
+.bm i{font-style:normal;font-size:13px;font-weight:600;color:#E3B95B;white-space:nowrap}
+.bm em{display:block;margin-top:5px;font-style:normal;font-size:15px;line-height:1.4;color:#E6E2D6}
+@media (hover:hover){.bm:hover b{color:#E3B95B}}
+.bm-d{margin-top:34px;padding:28px 22px 26px;border-radius:24px;background:#131315}
+.bm-d .btn{padding-left:18px;padding-right:18px;white-space:nowrap}
+.bm-d h3{margin:0;font-size:clamp(24px,3vw,34px)}
+.bm-s{margin:20px 0 24px;display:grid;gap:18px}
+.bm-s b{display:block;font-size:13px;font-weight:700;color:#E3B95B}
+.bm-s span{display:block;margin-top:4px;font-size:15px;line-height:1.45;color:#E6E2D6}
+.eb{max-width:520px;margin:18px auto 0;text-align:center;font-size:16px;line-height:1.5;color:#E6E2D6}
+.eb b{color:#E3B95B}
+.h-eb{margin-top:14px;white-space:nowrap;font-size:clamp(11px,3.5vw,14px);font-weight:600;color:#E3B95B}
+@media (min-width:900px){.bm-l{grid-template-columns:1fr 1fr;column-gap:56px}.bm-d{padding:36px}.bm-s{grid-template-columns:repeat(3,1fr);gap:32px}}
+/* ── Langzame glans over de gouden badge ──────────────────────────────── */
 .gs{position:relative;display:block;width:190px;margin:-120px auto 0;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
 .gs img{display:block;width:100%}
-.gs.go i{position:absolute;inset:0;-webkit-mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 68%) 160% 0 / 250% 100% no-repeat;animation:gsShine 9s ease-in-out infinite}
-@keyframes gsShine{0%,12%{background-position:160% 0}72%,100%{background-position:-80% 0}}
-.vbadge i{background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.4) 50%,rgba(255,255,255,0) 68%) 160% 0 / 250% 100% no-repeat;animation:gsShine 9s ease-in-out infinite}
+.gs.go i{position:absolute;inset:0;-webkit-mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;mask:url(m-badge-goud.webp) center / 100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.74) 50%,rgba(255,255,255,0) 62%) 160% 0 / 250% 100% no-repeat;animation:gsShine 5.5s ease-in-out infinite}
+@keyframes gsShine{0%{background-position:122% 0}52%,100%{background-position:-22% 0}}
+.vbadge i{background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.74) 50%,rgba(255,255,255,0) 62%) 160% 0 / 250% 100% no-repeat;animation:gsShine 5.5s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.gs.go i,.vbadge i{animation:none}}
 
 </style>
@@ -351,7 +374,7 @@ html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
 <h1 class="hd" style="margin-top: 14px; font-size: clamp(27px,3.9vw,52px); line-height: 1.04; color: #FFFFFF"><span data-h="h1a"></span> online business</h1>
 <div class="h-par" style="max-height: clamp(0px, calc((100vw - 700px) * 999), 420px); overflow: hidden"><p style="margin: 0; padding-top: 16px; font-size: 17px; line-height: 1.5; color: #E6E2D6">Eén dag in Amsterdam. Vijf talks over sales, crypto, SMMA, AI en e-com, met vragen uit de zaal en lunch aan tafel. <strong style="color: #FFFFFF">Er zijn maar 370 plekken.</strong></p></div>
 <button class="btn" data-act="openForm" style="margin-top: 22px; font-size: 14px; padding: 16px 28px">Ja, ik wil op de wachtlijst</button>
-<div style="margin-top: 12px; font-size: clamp(11px, 3.5vw, 13px); white-space: nowrap; color: #BDB9AD">Live in Amsterdam · februari 2027 · 370 plekken</div>
+<div class="h-eb">De wachtlijst krijgt als eerste de early bird-prijs</div><div style="margin-top: 6px; font-size: clamp(11px, 3.5vw, 13px); white-space: nowrap; color: #BDB9AD">Live in Amsterdam · februari 2027 · 370 plekken</div>
 
 </div>
 <div style="flex: 1 1 420px; min-width: 0; max-width: 560px; display: flex; flex-direction: column; align-items: center">
@@ -473,28 +496,31 @@ html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
 </sc-if>
 
 
-<section style="background: #0B0B0C">
+<section id="leren" style="background: #0B0B0C">
 <div class="wrap sec">
-<h2 class="hd hs">Het hotel en de boot</h2>
-<div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 18px">
-<div style="position: relative; min-height: clamp(420px,46vw,600px); border-radius: 28px; overflow: hidden; display: flex; align-items: flex-end"><img loading="lazy" decoding="async" src="m-amsterdam.webp" alt="Amsterdam" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><div style="position: relative; width: 100%; padding: 120px 28px 28px; background: linear-gradient(rgba(5,5,5,0), rgba(5,5,5,.92) 55%)"><div class="caps" style="color: #E3B95B">De dag</div><h3 class="hd" style="margin-top: 10px; font-size: clamp(26px,3vw,40px)">Hotel in Amsterdam</h3><div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; color: #E6E2D6"><div class="ck" style="font-size: 15px">Vijf talks met Q&amp;A</div><div class="ck" style="font-size: 15px">Panel met alle sprekers</div></div></div></div>
-<div style="position: relative; min-height: clamp(420px,46vw,600px); border-radius: 28px; overflow: hidden; display: flex; align-items: flex-end"><img loading="lazy" decoding="async" src="m-boot.webp" alt="Gedekte tafels aan boord van de salonboot, met uitzicht op het water" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><div style="position: relative; width: 100%; padding: 120px 28px 28px; background: linear-gradient(rgba(5,5,5,0), rgba(5,5,5,.92) 55%)"><div class="caps" style="color: #E3B95B">De avond · upgrade</div><h3 class="hd" style="margin-top: 10px; font-size: clamp(26px,3vw,40px)">De salonboot</h3><div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; color: #E6E2D6"><div class="ck" style="font-size: 15px">Met VIP-busjes van het hotel naar de boot</div><div class="ck" style="font-size: 15px">Twee uur varen, diner van de chef en champagne</div><div class="ck" style="font-size: 15px">Aan één lange tafel met de sprekers</div><div class="ck" style="font-size: 15px">Upgrade van € 750 bovenop je ticket van € 147</div></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 20px"><button class="btn" data-act="openVip">VIP-wachtlijst</button><button data-act="openInfo" style=" padding: 6px 4px; border: 0; background: transparent; color: #E3B95B; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Wat krijg je als VIP?</button></div></div></div>
+<h2 class="hd hs">Vijf businessmodellen<br>op één dag</h2>
+<p class="bm-in">Jij kiest wat bij je past. Dit weet je als je naar huis gaat.</p>
+<div class="bm-l">
+<button class="bm" data-act="goBram"><span class="bm-a"><img loading="lazy" decoding="async" src="m-bram.webp" alt="" style="object-position: 40% 38%; transform: scale(2.1); transform-origin: 42% 40%"></span><span class="bm-t"><b class="hd">E-com</b><i>Bram Konings</i><em>Welk product je gaat verkopen, en hoe je er een merk van bouwt.</em></span></button>
+<button class="bm" data-act="goJoe"><span class="bm-a"><img loading="lazy" decoding="async" src="m-joe.webp" alt="" style="object-position: 50% 30%; transform: scale(1.15); transform-origin: 50% 35%"></span><span class="bm-t"><b class="hd">SMMA</b><i>Joël Mbang</i><em>Hoe je je eerste klanten vindt zonder advertentiebudget.</em></span></button>
+<button class="bm" data-act="goLeon"><span class="bm-a"><img loading="lazy" decoding="async" src="m-leon.webp" alt="" style="object-position: 45% 55%; transform: scale(2.0); transform-origin: 45% 52%"></span><span class="bm-t"><b class="hd">AI</b><i>Leon Gattas</i><em>Welk werk je automatiseert, en hoe je dat als dienst verkoopt.</em></span></button>
+<button class="bm" data-act="goLevi"><span class="bm-a"><img loading="lazy" decoding="async" src="m-levi.webp" alt="" style="object-position: 50% 30%; transform: scale(1.2); transform-origin: 50% 40%"></span><span class="bm-t"><b class="hd">Sales</b><i>Levi van der Waarden</i><em>Hoe je een deal sluit zonder te pushen.</em></span></button>
+<button class="bm" data-act="goRobert"><span class="bm-a"><img loading="lazy" decoding="async" src="m-robert.webp" alt="" style="object-position: 55% 8%; transform: scale(1.9); transform-origin: 55% 14%"></span><span class="bm-t"><b class="hd">Crypto</b><i>Robert Nass</i><em>Hoe je een markt leest en wat je per positie riskeert.</em></span></button>
+</div>
+<div class="bm-d">
+<h3 class="hd">En als je het echt gaat doen?</h3>
+<div class="bm-s"><div><b>Op de dag</b><span>Je kiest één model en stelt je vraag aan iemand die het al doet.</span></div><div><b>De week erna</b><span>Je zet je eerste stap, met de mensen die je aan tafel ontmoette.</span></div><div><b>De rest van 2027</b><span>Je bouwt door. Geen trucje, wel een plan en een netwerk.</span></div></div>
+<button class="btn" data-act="openForm">Ja, ik wil op de wachtlijst</button>
 </div>
 </div>
 </section>
 
-<section id="leren" style="background: #0B0B0C">
-<div class="wrap sec" style="padding-top: 0; display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start">
-<div style="flex: 1 1 300px; min-width: 0">
-<h2 class="hd hs">Wat je leert</h2>
-<div style="max-height: clamp(0px, calc((100vw - 700px) * 999), 200px); overflow: hidden"><button class="btn" data-act="openForm" style="margin-top: 26px">Ja, ik wil op de wachtlijst</button></div>
-</div>
-<div style="flex: 1.5 1 420px; min-width: 0">
-<details class="fq pl"><summary><span class="pl-t"><b class="hd">E-com</b><i>Bram Konings</i></span><span class="pl-a"><img loading="lazy" decoding="async" src="m-bram.webp" alt="" style="object-position: 40% 38%; transform: scale(2.1); transform-origin: 42% 40%"></span><span class="fq-i" aria-hidden="true"></span></summary><p>Een product kiezen waar al vraag naar is, en daar een merk van bouwen dat winst maakt.</p><button class="plk" data-act="goBram">Bekijk de pagina van Bram<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg></button></details>
-<details class="fq pl"><summary><span class="pl-t"><b class="hd">Sales</b><i>Levi van der Waarden</i></span><span class="pl-a"><img loading="lazy" decoding="async" src="m-levi.webp" alt="" style="object-position: 50% 30%; transform: scale(1.2); transform-origin: 50% 40%"></span><span class="fq-i" aria-hidden="true"></span></summary><p>Een gesprek openen, bezwaren over prijs en timing wegnemen en afsluiten op bedragen met vier of vijf cijfers.</p><button class="plk" data-act="goLevi">Bekijk de pagina van Levi<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg></button></details>
-<details class="fq pl"><summary><span class="pl-t"><b class="hd">Crypto</b><i>Robert Nass</i></span><span class="pl-a"><img loading="lazy" decoding="async" src="m-robert.webp" alt="" style="object-position: 55% 8%; transform: scale(1.9); transform-origin: 55% 14%"></span><span class="fq-i" aria-hidden="true"></span></summary><p>Een markt lezen voordat je instapt, je risico per positie bepalen en een strategie kiezen die bij je past.</p><button class="plk" data-act="goRobert">Bekijk de pagina van Robert<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg></button></details>
-<details class="fq pl"><summary><span class="pl-t"><b class="hd">SMMA</b><i>Joël Mbang</i></span><span class="pl-a"><img loading="lazy" decoding="async" src="m-joe.webp" alt="" style="object-position: 50% 30%; transform: scale(1.15); transform-origin: 50% 35%"></span><span class="fq-i" aria-hidden="true"></span></summary><p>Je eerste klanten vinden zonder advertentiebudget, en ze houden zodat je omzet elke maand terugkomt.</p><button class="plk" data-act="goJoe">Bekijk de pagina van Joël<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg></button></details>
-<details class="fq pl" style="border-bottom: 1px solid #2E2E32"><summary><span class="pl-t"><b class="hd">AI</b><i>Leon Gattas</i></span><span class="pl-a"><img loading="lazy" decoding="async" src="m-leon.webp" alt="" style="object-position: 45% 55%; transform: scale(2.0); transform-origin: 45% 52%"></span><span class="fq-i" aria-hidden="true"></span></summary><p>Zien welk werk je nu al kunt automatiseren, en daar een betaalde dienst van maken.</p><button class="plk" data-act="goLeon">Bekijk de pagina van Leon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg></button></details>
+<section style="background: #0B0B0C">
+<div class="wrap sec" style="padding-top: 0">
+<h2 class="hd hs">Het hotel en de boot</h2>
+<div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 18px">
+<div style="position: relative; min-height: clamp(420px,46vw,600px); border-radius: 28px; overflow: hidden; display: flex; align-items: flex-end"><img loading="lazy" decoding="async" src="m-amsterdam.webp" alt="Amsterdam" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><div style="position: relative; width: 100%; padding: 120px 28px 28px; background: linear-gradient(rgba(5,5,5,0), rgba(5,5,5,.92) 55%)"><div class="caps" style="color: #E3B95B">De dag</div><h3 class="hd" style="margin-top: 10px; font-size: clamp(26px,3vw,40px)">Hotel in Amsterdam</h3><div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; color: #E6E2D6"><div class="ck" style="font-size: 15px">Vijf talks met Q&amp;A</div><div class="ck" style="font-size: 15px">Panel met alle sprekers</div></div></div></div>
+<div style="position: relative; min-height: clamp(420px,46vw,600px); border-radius: 28px; overflow: hidden; display: flex; align-items: flex-end"><img loading="lazy" decoding="async" src="m-boot.webp" alt="Gedekte tafels aan boord van de salonboot, met uitzicht op het water" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><div style="position: relative; width: 100%; padding: 120px 28px 28px; background: linear-gradient(rgba(5,5,5,0), rgba(5,5,5,.92) 55%)"><div class="caps" style="color: #E3B95B">De avond · upgrade</div><h3 class="hd" style="margin-top: 10px; font-size: clamp(26px,3vw,40px)">De salonboot</h3><div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; color: #E6E2D6"><div class="ck" style="font-size: 15px">Met VIP-busjes van het hotel naar de boot</div><div class="ck" style="font-size: 15px">Twee uur varen, diner van de chef en champagne</div><div class="ck" style="font-size: 15px">Aan één lange tafel met de sprekers</div><div class="ck" style="font-size: 15px">Upgrade van € 750 bovenop je ticket van € 147</div></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 20px"><button class="btn" data-act="openVip">VIP-wachtlijst</button><button data-act="openInfo" style=" padding: 6px 4px; border: 0; background: transparent; color: #E3B95B; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Wat krijg je als VIP?</button></div></div></div>
 </div>
 </div>
 </section>
@@ -573,6 +599,7 @@ html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
 <section id="tickets" style="background: linear-gradient(180deg,#0B0B0C,#050506 38%); position: relative; overflow: hidden">
 <div class="wrap sec">
 <h2 class="hd" style="text-align: center">Kies hoe je de dag<br><span class="out">beleeft.</span></h2>
+<p class="eb"><b>Early bird.</b> Wie op de wachtlijst staat, kan als eerste kopen, voor de early bird-prijs. Er zijn 370 plekken en op is op.</p>
 <div style="margin: 150px auto 0; max-width: 800px; display: grid; grid-template-columns: repeat(auto-fit,minmax(290px,1fr)); gap: 150px 26px; align-items: stretch">
 
 <div style="background: #F7F1DC; color: #0B0B0C; border-radius: 22px; padding: 0 24px 26px; display: flex; flex-direction: column">
@@ -602,8 +629,8 @@ html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
 <div class="wrap sec">
 <h2 class="hd hs">Voor wie is dit?</h2>
 <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit,minmax(290px,1fr)); gap: 0 56px">
-<div style="border-top: 1px solid #2E2E32; padding: 24px 0"><div class="caps" style="color: #E3B95B">Dit is voor jou als</div><div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px"><div class="ck">Je online geld verdient of dat wilt gaan doen</div><div class="ck">Je wilt horen hoe het echt werkt, van mensen die het doen</div><div class="ck">Je je vraag rechtstreeks aan een spreker wilt stellen</div><div class="ck">Je mensen zoekt die net zo denken als jij</div></div></div>
-<div style="border-top: 1px solid #2E2E32; padding: 24px 0; color: #BDB9AD"><div class="caps" style="color: #BDB9AD">Dit is niet voor jou als</div><div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px"><div class="ck no">Je een trucje zoekt om zonder werk rijk te worden</div><div class="ck no">Je alleen komt voor een foto met de sprekers</div></div></div>
+<div style="border-top: 1px solid #2E2E32; padding: 24px 0"><div class="caps" style="color: #E3B95B">Dit is voor jou als</div><div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px"><div class="ck">Je in 2027 echt stappen gaat zetten, ook als je nog moet beginnen</div><div class="ck">Je wilt horen hoe het echt werkt, van mensen die het doen</div><div class="ck">Je je vraag rechtstreeks aan een spreker wilt stellen</div><div class="ck">Je een netwerk zoekt van mensen die ook bouwen</div></div></div>
+<div style="border-top: 1px solid #2E2E32; padding: 24px 0; color: #BDB9AD"><div class="caps" style="color: #BDB9AD">Dit is niet voor jou als</div><div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px"><div class="ck no">Je een trucje zoekt om snel rijk te worden</div><div class="ck no">Je na de dag niets doet met wat je hoort</div><div class="ck no">Je alleen komt voor een foto met de sprekers</div></div></div>
 </div>
 </div>
 </section>
@@ -614,6 +641,8 @@ html.im-cards .spk.seen .spk-t p{max-height:90px;margin-top:8px;opacity:1}
 <div style="margin-top: 36px; display: flex; flex-direction: column">
 <details class="fq" open><summary><h3>Waar en wanneer is het?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>In een hotel in Amsterdam, in februari 2027. De exacte locatie, datum en tijden volgen.</p></details>
 <details class="fq"><summary><h3>Hoe werkt aanmelden?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Je vult je naam, e-mail en Instagram in, en met wie je bent en aan tafel wilt zitten. Wij maken vooraf de tafelindeling.</p></details>
+<details class="fq"><summary><h3>Wat heb ik aan de wachtlijst?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Je krijgt als eerste bericht zodra de verkoop opent en kunt dan als eerste kopen, voor de early bird-prijs. Aanmelden is gratis en je zit nergens aan vast.</p></details>
+<details class="fq"><summary><h3>Ik moet nog beginnen. Heeft dit zin?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Ja, als je er daarna iets mee gaat doen. Je hoort op één dag hoe vijf businessmodellen werken en kiest er één die bij je past. Resultaat kunnen we je niet beloven: dat hangt af van wat jij ermee doet.</p></details>
 <details class="fq"><summary><h3>Wat zit er bij het ticket?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>De hele dag in de zaal, alle talks en het panel, lunch aan tafel en koffie en thee.</p></details>
 <details class="fq"><summary><h3>Wat is de boot?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Na afloop gaan de sprekers en een kleine groep gasten met VIP-busjes naar een salonboot voor twee uur varen, met diner en champagne. De boot is een upgrade: € 750 bovenop je ticket van € 147, samen € 897. Er zijn maar een paar plekken.</p></details>
 <details class="fq" style="border-bottom: 1px solid #2E2E32"><summary><h3>Kan ik mijn ticket terugsturen of overdragen?</h3><span class="fq-i" aria-hidden="true"></span></summary><p>Terugsturen kan niet: voor tickets op een vaste datum geldt geen bedenktijd en we betalen niet terug als je zelf niet kunt komen. Overdragen mag wel. Mail de naam van wie in jouw plaats gaat uiterlijk zeven dagen voor het event naar info@infomastermind.com.</p></details>
@@ -923,12 +952,12 @@ hasReels: !via || via === 'bram' || via === 'joe',
 viaNone: !via, isVia: !!via, gridBram: !via || via === 'bram',
 viaBram: via === 'bram', viaJoe: via === 'joe', viaLeon: via === 'leon', viaLevi: via === 'levi', viaRobert: via === 'robert',
 viaLine: via ? VIA[via] + ' nodigt je uit' : '',
-h1a: via ? 'Leer van ' + VIA[via].split(' ')[0] + ' en vier andere namen in' : 'Leer van de vijf grootste namen in',
+h1a: via ? 'Start 2027 met ' + VIA[via].split(' ')[0] + ' en vier andere namen in' : 'Start 2027 met de vijf grootste namen in',
 notVip: !st.vip,
 wlTitle: st.vip ? 'VIP-wachtlijst' : 'Wachtlijst',
 wlCta: st.vip ? 'Zet me op de VIP-wachtlijst' : 'Zet me op de wachtlijst',
 wlName: st.vip ? 'Info Mastermind VIP' : 'Info Mastermind',
-wlSub: st.vip ? 'Dag in de zaal + avond op de salonboot' : (via ? 'Via ' + VIA[via] + ' · vanaf € 147' : 'Tickets vanaf € 147 · februari 2027'),
+wlSub: st.vip ? 'Dag in de zaal + avond op de salonboot' : (via ? 'Via ' + VIA[via] + ' · vanaf € 147' : 'Als eerste bij de early bird-prijs'),
 closeForm: (e) => { const b = e && e.currentTarget; const sh = b && b.closest ? b.closest('.sheet') : null; this.dismiss(sh, sh ? sh.closest('.ovl') : null); },
 sendForm: (e) => {
 if (this.state.busy) return;
@@ -1125,6 +1154,12 @@ if (comp.componentDidMount) comp.componentDidMount();
       card.querySelector('img').insertAdjacentElement('afterend', vid);
       const p = vid.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'AbortError') return; bad(); });
     };
+    /* Muis erop of tikken: die kaart begint meteen. */
+    document.addEventListener('pointerover', (e) => {
+      const c = e.target.closest && e.target.closest('.spk'); if (!c || (busy && busy.card === c)) return;
+      const g = c.querySelector('img'), m = g && /m-(bram|joe|leon|levi|robert)\.webp/.exec(g.getAttribute('src') || ''); if (!m) return;
+      stop(); c.classList.add('seen'); play(c, m[1]);
+    }, { passive: true });
     timer = setInterval(() => {
       if (document.hidden) return;
       const now = Date.now();
@@ -1152,7 +1187,7 @@ if (comp.componentDidMount) comp.componentDidMount();
      milliseconden vliegen we door de O. Is het eerste filmbeeld of het lettertype
      er dan nog niet, dan wachten we daar hooguit T.wait milliseconden op. */
   const lock = imi.querySelector('.imi-lock'), hole = imi.querySelector('.imi-hole'), logo = imi.querySelector('.imi-logo'), ring = logo.querySelector('circle');
-  const T = { zoom: 640, dur: 560, wait: 500 };
+  const T = { zoom: 540, dur: 920, wait: 500 };
   let t0 = 0, zp = null, raf = 0, finished = false, skipping = false, fontsOk = false;
   try { sessionStorage.setItem('imIntro', '1'); } catch (x) {}
   const fontsIn = () => { fontsOk = true; };
